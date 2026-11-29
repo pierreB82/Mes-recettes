@@ -15,4 +15,6 @@
 - Retour utilisateur sur la gagnante : « pas ouf quand même » — jugée trop sage/pas assez aboutie malgré le bon axe ; détail à préciser avec l'utilisateur
 
 ## Étape 3b — affinage (en cours)
-- En attente : l'utilisateur précise ce qui ne va pas sur Style B (écrans clés : ACC-01, ACC-02, FICHE-02)
+- Retour utilisateur : plus coloré, rond/arrondis, doit donner faim
+- Appliqué directement (l'utilisateur savait ce qu'il voulait) : couleurs de famille plus vives, tous les angles très arrondis (recherche en pilule, cartes, boutons), accent rouge-orange plus chaud, ajout d'une mosaïque ronde et colorée en haut de l'accueil (inspirée des 3 images d'origine)
+- En attente : validation de l'utilisateur sur ACC-01 / ACC-02 / FICHE-02
