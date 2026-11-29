@@ -10,4 +10,7 @@
 
 ## Étape 3 — habillage
 - Inspirations reçues : `tmp/inspirations/inspiration-1.webp` (illustration jaune), `inspiration-2.webp` (affiche rétro fruits), `inspiration-3.jpg` (mosaïque géométrique verte)
-- Propositions lancées : Style A (insp. 1), Style B (insp. 2), Style C (insp. 3) — en cours, en attente des URLs et du choix de l'utilisateur
+- Style A (insp. 1, fond blanc + jaune moutarde + serif élégant) : https://claude.ai/artifact/UHKFLCMsXGBSaJQZ1fA4C2
+- Style B (insp. 2, fond blanc + blocs de couleur saturés + capitales condensées) : https://claude.ai/artifact/JYLpXKYZc67Zm39s5qJJUm
+- Style C (insp. 3, fond blanc + mosaïque géométrique cuisine + typo affirmée) : https://claude.ai/artifact/H4FhLne8BpPVbrCNURbCeL
+- En attente : choix de l'utilisateur entre A / B / C
