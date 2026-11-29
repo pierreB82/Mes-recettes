@@ -8,9 +8,11 @@
 - **Décision de style** : aucune
 - **Kit** : aucun
 
-## Étape 3 — habillage
+## Étape 3 — habillage (terminée)
 - Inspirations reçues : `tmp/inspirations/inspiration-1.webp` (illustration jaune), `inspiration-2.webp` (affiche rétro fruits), `inspiration-3.jpg` (mosaïque géométrique verte)
-- Style A (insp. 1, fond blanc + jaune moutarde + serif élégant) : https://claude.ai/artifact/UHKFLCMsXGBSaJQZ1fA4C2
-- Style B (insp. 2, fond blanc + blocs de couleur saturés + capitales condensées) : https://claude.ai/artifact/JYLpXKYZc67Zm39s5qJJUm
-- Style C (insp. 3, fond blanc + mosaïque géométrique cuisine + typo affirmée) : https://claude.ai/artifact/H4FhLne8BpPVbrCNURbCeL
-- En attente : choix de l'utilisateur entre A / B / C
+- Gagnante : Style B (insp. 2, fond blanc + blocs de couleur saturés + capitales condensées) — https://claude.ai/artifact/JYLpXKYZc67Zm39s5qJJUm — devient l'artefact de référence
+- Perdantes archivées : Style A — https://claude.ai/artifact/UHKFLCMsXGBSaJQZ1fA4C2 ; Style C — https://claude.ai/artifact/H4FhLne8BpPVbrCNURbCeL
+- Retour utilisateur sur la gagnante : « pas ouf quand même » — jugée trop sage/pas assez aboutie malgré le bon axe ; détail à préciser avec l'utilisateur
+
+## Étape 3b — affinage (en cours)
+- En attente : l'utilisateur précise ce qui ne va pas sur Style B (écrans clés : ACC-01, ACC-02, FICHE-02)
