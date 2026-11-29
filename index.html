@@ -137,12 +137,6 @@
   }
 
   header.top {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--line);
     padding-top: env(safe-area-inset-top);
   }
   .top-inner {
@@ -367,6 +361,7 @@
     cursor: pointer;
   }
   .family-tile[aria-pressed="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--famcolor) 55%, var(--ink) 45%); }
+  .family-tile-wide { grid-column: span 2; }
   .family-tile-icon { width: 24px; height: 24px; opacity: 0.9; }
   .family-tile-label {
     display: block;
@@ -467,6 +462,26 @@
     background: var(--fambg);
     margin-bottom: 0.6rem;
   }
+  .card-band-label {
+    display: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.78);
+    margin-bottom: 0.3rem;
+  }
+  .card-icon-bubble {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.16);
+    align-items: center;
+    justify-content: center;
+    margin: 0.2rem auto 0.8rem;
+  }
+  .card-icon-bubble svg { width: 22px; height: 22px; }
   .card h3 {
     margin: 0 0 0.25rem;
     font-size: 1.15rem;
@@ -635,7 +650,8 @@
   .card[data-open="true"] .card-btn {
     background: var(--famcolor);
     border-radius: 8px 8px 20px 20px;
-    padding: 1.3rem 1.15rem 1.6rem;
+    padding: 1.4rem 1.15rem 1.7rem;
+    text-align: center;
   }
   .card[data-open="true"] .card-btn h3,
   .card[data-open="true"] .card-btn .subtitle,
@@ -643,18 +659,34 @@
     color: #ffffff;
   }
   .card[data-open="true"] .card-btn .subtitle { color: rgba(255,255,255,0.8); }
+  .card[data-open="true"] .card-btn .meta-row {
+    justify-content: center;
+    font-weight: 700;
+    color: rgba(255,255,255,0.92);
+  }
   .card[data-open="true"] .card-btn .meta-row svg { stroke: rgba(255,255,255,0.85); }
-  .card[data-open="true"] .card-btn .fam-pill {
-    background: rgba(255,255,255,0.2);
-    color: rgba(255,255,255,0.92);
+  .card[data-open="true"] .card-icon-bubble { display: flex; }
+  .card[data-open="true"] .card-btn .fam-pill { display: none; }
+  .card[data-open="true"] .card-btn .card-band-label { display: block; }
+  .card[data-open="true"] .card-btn .tag-row { display: none; }
+  .card[data-open="true"] .card-btn .chevron {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    float: none;
+    transform: rotate(90deg);
+    stroke: #ffffff;
   }
-  .card[data-open="true"] .card-btn .tag {
-    background: rgba(255,255,255,0.18);
-    color: rgba(255,255,255,0.92);
-  }
-  .card[data-open="true"] .card-btn .chevron { stroke: #ffffff; }
+  .card[data-open="true"] .card-btn .chevron,
   .card[data-open="true"] .fav-btn {
     background: rgba(255,255,255,0.22);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    box-sizing: border-box;
+  }
+  .card[data-open="true"] .fav-btn {
     border-color: transparent;
   }
   .card[data-open="true"] .fav-btn svg { stroke: #ffffff; }
@@ -665,10 +697,31 @@
     padding: 1.1rem 1.1rem 1.4rem;
   }
   .card[data-open="true"] .panel-toolbar {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .card[data-open="true"] .panel-toolbar .tool-btn {
     background: var(--paper-raised);
-    border-radius: 16px;
     box-shadow: var(--shadow);
-    padding: 0.6rem;
+    border: none;
+    border-radius: 14px;
+  }
+  .card[data-open="true"] .panel-toolbar .cook-btn,
+  .card[data-open="true"] .panel-toolbar .shop-add-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0.85rem 0.6rem;
+    font-weight: 700;
+    color: var(--famcolor);
+  }
+  .card[data-open="true"] .panel-toolbar .cook-btn { order: 1; }
+  .card[data-open="true"] .panel-toolbar .shop-add-btn { order: 2; }
+  .card[data-open="true"] .panel-toolbar .share-btn,
+  .card[data-open="true"] .panel-toolbar .edit-recipe-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+    order: 3;
   }
   .card[data-open="true"] .scale-row,
   .card[data-open="true"] .related-row,
@@ -1328,6 +1381,15 @@
     sauce: "#6b7a2e",
     dessert: "#7a3160",
   };
+  /* Home-screen tiles: one per family, except entree+sauce which are shown
+     as a single wide tile (as in the approved mockup). */
+  const TILE_GROUPS = [
+    { id: "plat", families: ["plat"], label: "Plats principaux" },
+    { id: "pain", families: ["pain"], label: "Pains & Boulangerie" },
+    { id: "dessert", families: ["dessert"], label: "Desserts & Pâtisserie" },
+    { id: "aperitif", families: ["aperitif"], label: "Apéritifs" },
+    { id: "entree_sauce", families: ["entree", "sauce"], label: "Entrées & Sauces", wide: true },
+  ];
 
   /* RECIPES:START */
   let RECIPES = [
@@ -4153,8 +4215,15 @@
   let query = "";
   let onlyFavorites = false;
 
+  function familiesForFilter(key) {
+    if (key === "all") return null;
+    const group = TILE_GROUPS.find(g => g.id === key);
+    return group ? group.families : [key];
+  }
+
   function familyCount(key) {
-    return key === "all" ? RECIPES.length : RECIPES.filter(r => r.family === key).length;
+    const fams = familiesForFilter(key);
+    return fams ? RECIPES.filter(r => fams.includes(r.family)).length : RECIPES.length;
   }
 
   function buildFamilySelect() {
@@ -4177,13 +4246,14 @@
     const tilesEl = document.getElementById("family-tiles");
     const resetRow = document.getElementById("family-reset-row");
     if (!tilesEl) return;
-    tilesEl.innerHTML = Object.entries(FAMILIES).map(([key, f]) => {
-      const count = familyCount(key);
-      const active = activeFamily === key;
-      return `<button type="button" class="family-tile" data-family="${key}" aria-pressed="${active}" style="--famcolor:${FAMILY_BOLD[key] || f.color}">
-        <svg class="family-tile-icon" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FAMILY_ICONS[key] || ""}</svg>
+    tilesEl.innerHTML = TILE_GROUPS.map(g => {
+      const lead = g.families[0];
+      const count = familyCount(g.id);
+      const active = activeFamily === g.id;
+      return `<button type="button" class="family-tile${g.wide ? " family-tile-wide" : ""}" data-family="${g.id}" aria-pressed="${active}" style="--famcolor:${FAMILY_BOLD[lead]}">
+        <svg class="family-tile-icon" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FAMILY_ICONS[lead] || ""}</svg>
         <span>
-          <span class="family-tile-label">${FAMILY_SHORT[key] || f.label}</span>
+          <span class="family-tile-label">${g.label}</span>
           <span class="family-tile-count">${count} recette${count === 1 ? "" : "s"}</span>
         </span>
       </button>`;
@@ -4497,6 +4567,10 @@
         <button class="card-btn" aria-expanded="false">
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           <span class="fam-pill" style="--famcolor:${fam.color};--fambg:${fam.bg}">${fam.label}</span>
+          <span class="card-band-label">${FAMILY_SHORT[r.family] || fam.label}</span>
+          <span class="card-icon-bubble">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FAMILY_ICONS[r.family] || ""}</svg>
+          </span>
           <h3 class="display">${r.title}</h3>
           <p class="subtitle">${r.subtitle}</p>
           <div class="meta-row">
@@ -4850,7 +4924,8 @@
   }
 
   function matches(r) {
-    const famOk = activeFamily === "all" || r.family === activeFamily;
+    const fams = familiesForFilter(activeFamily);
+    const famOk = !fams || fams.includes(r.family);
     const favOk = !onlyFavorites || FAVORITES.has(r.id);
     let qOk = true;
     if (query !== "") {
@@ -4863,6 +4938,7 @@
   function openDeepLink() {
     const id = location.hash.replace("#", "");
     if (!id) return;
+    if (isHomeIdle()) render({ force: true });
     const card = gridEl.querySelector(`.card[data-id="${id}"]`);
     if (!card) return;
     card.setAttribute("data-open", "true");
@@ -4874,10 +4950,11 @@
     const recipe = RECIPES.find(r => r.id === id);
     if (!recipe) return;
     let changed = false;
-    if (activeFamily !== "all" && recipe.family !== activeFamily) { activeFamily = "all"; changed = true; }
+    const activeFams = familiesForFilter(activeFamily);
+    if (activeFams && !activeFams.includes(recipe.family)) { activeFamily = "all"; changed = true; }
     if (onlyFavorites && !FAVORITES.has(id)) { onlyFavorites = false; favFilterEl.setAttribute("aria-pressed", "false"); document.getElementById("quick-fav-card").setAttribute("aria-pressed", "false"); changed = true; }
     if (query !== "") { query = ""; searchInput.value = ""; clearBtn.style.display = "none"; changed = true; }
-    if (changed) { buildFamilySelect(); buildFamilyTiles(); render(); }
+    if (changed) { buildFamilySelect(); buildFamilyTiles(); render({ force: true }); }
     const card = gridEl.querySelector(`.card[data-id="${id}"]`);
     if (!card) return;
     card.setAttribute("data-open", "true");
@@ -4885,7 +4962,21 @@
     card.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function render() {
+  function isHomeIdle() {
+    return activeFamily === "all" && query === "" && !onlyFavorites;
+  }
+
+  function render(opts) {
+    const force = opts && opts.force;
+    updateQuickCards();
+    if (isHomeIdle() && !force) {
+      gridEl.innerHTML = "";
+      gridEl.hidden = true;
+      emptyEl.hidden = true;
+      resultLine.hidden = true;
+      return;
+    }
+    resultLine.hidden = false;
     const visible = RECIPES.filter(matches);
     gridEl.innerHTML = visible.map(cardHTML).join("");
     emptyEl.hidden = visible.length !== 0;
@@ -4893,7 +4984,6 @@
     resultLine.textContent = visible.length === RECIPES.length
       ? `${RECIPES.length} recettes au total`
       : `${visible.length} recette${visible.length === 1 ? "" : "s"} trouvée${visible.length === 1 ? "" : "s"}`;
-    updateQuickCards();
 
     gridEl.querySelectorAll(".card").forEach(card => {
       if (SCALES.has(card.dataset.id)) applyScale(card, SCALE_STEPS[SCALES.get(card.dataset.id)]);
