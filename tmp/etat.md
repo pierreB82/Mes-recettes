@@ -15,6 +15,6 @@
 - Retour utilisateur sur la gagnante : « pas ouf quand même » — jugée trop sage/pas assez aboutie malgré le bon axe ; détail à préciser avec l'utilisateur
 
 ## Étape 3b — affinage (en cours)
-- Retour utilisateur : plus coloré, rond/arrondis, doit donner faim
-- Appliqué directement (l'utilisateur savait ce qu'il voulait) : couleurs de famille plus vives, tous les angles très arrondis (recherche en pilule, cartes, boutons), accent rouge-orange plus chaud, ajout d'une mosaïque ronde et colorée en haut de l'accueil (inspirée des 3 images d'origine)
+- Tour 1 : plus coloré, rond/arrondis, doit donner faim → appliqué (couleurs vives, angles arrondis, mosaïque ronde en accueil)
+- Tour 2 : sobre, jaune et blanc, esprit BD, prévoir une place pour le futur logo Marmotton, micro-animations → appliqué : palette resserrée jaune/blanc/noir avec trait noir plus marqué, encoche réservée pour le logo à côté du titre, animations légères au survol/tap sur boutons et cartes
 - En attente : validation de l'utilisateur sur ACC-01 / ACC-02 / FICHE-02
