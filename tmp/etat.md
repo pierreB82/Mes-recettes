@@ -18,4 +18,5 @@
 - Tour 1 : plus coloré, rond/arrondis, doit donner faim → appliqué (couleurs vives, angles arrondis, mosaïque ronde en accueil)
 - Tour 2 : sobre, jaune et blanc, esprit BD, prévoir une place pour le futur logo Marmotton, micro-animations → appliqué : palette resserrée jaune/blanc/noir avec trait noir plus marqué, encoche réservée pour le logo à côté du titre, animations légères au survol/tap sur boutons et cartes
 - Tour 3 : pas assez BD, ronds de couleur incompréhensibles → remplacés par un éclat (burst) jaune cerclé de noir avec une marmite dessinée au trait épais + bulle de légende avec pointe, esprit case de BD
+- Tour 4 (retour de la femme de l'utilisateur) : trop de couleurs, préfère les pictos, jaune/beige et description en bleu pour les priorités → couleurs vives par famille supprimées (tuiles toutes en beige, distinction par pictogramme), pictogrammes en trait noir simple, bandeau fiche recette passé du prune au jaune, sous-titres de recette en bleu
 - En attente : validation de l'utilisateur sur ACC-01 / ACC-02 / FICHE-02
