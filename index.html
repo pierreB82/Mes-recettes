@@ -169,6 +169,11 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  .brand-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
   .install-help-btn {
     display: inline-flex;
     align-items: center;
@@ -277,7 +282,8 @@
   :root[data-theme="light"] .family-select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23948a74' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   }
-  .family-select.visually-hidden {
+  .family-select.visually-hidden,
+  .visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -333,6 +339,10 @@
     display: block;
     font-size: 0.86rem;
     font-weight: 700;
+  }
+  .quick-card[aria-pressed="true"] {
+    border-color: var(--fam-aperitif);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fam-aperitif) 45%, transparent);
   }
 
   .family-tiles {
@@ -1234,7 +1244,12 @@
           <p class="eyebrow">Bonjour</p>
           <h1 class="title display">Marmotton</h1>
         </div>
-        <button id="install-help-btn" class="install-help-btn" type="button" aria-label="Comment installer l'application sur mon téléphone">?</button>
+        <div class="brand-actions">
+          <button id="edit-settings-btn" class="install-help-btn" type="button" aria-label="Paramètres d'édition">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+          <button id="install-help-btn" class="install-help-btn" type="button" aria-label="Comment installer l'application sur mon téléphone">?</button>
+        </div>
       </div>
       <div class="search-row">
         <div class="search-box">
@@ -1244,7 +1259,7 @@
         </div>
       </div>
       <div class="quick-row">
-        <button type="button" class="quick-card" id="quick-fav-card">
+        <button type="button" class="quick-card" id="quick-fav-card" aria-pressed="false">
           <span class="quick-icon quick-icon-fav"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
           <span><span class="quick-label">Favoris</span><span class="quick-value" id="quick-fav-value">0 recette</span></span>
         </button>
@@ -1255,15 +1270,12 @@
       </div>
       <div class="filter-row">
         <select id="family-select" class="family-select visually-hidden" aria-label="Filtrer par famille"></select>
-        <button id="fav-filter" class="fav-filter-btn" type="button" aria-pressed="false" aria-label="Afficher uniquement mes favoris">
+        <button id="fav-filter" class="fav-filter-btn visually-hidden" type="button" aria-pressed="false" aria-label="Afficher uniquement mes favoris">
           <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </button>
-        <button id="shopping-btn" class="fav-filter-btn shopping-btn" type="button" aria-label="Liste de courses">
+        <button id="shopping-btn" class="fav-filter-btn shopping-btn visually-hidden" type="button" aria-label="Liste de courses">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
           <span id="shopping-count" class="shopping-count" hidden>0</span>
-        </button>
-        <button id="edit-settings-btn" class="fav-filter-btn" type="button" aria-label="Paramètres d'édition">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </button>
       </div>
       <div class="family-tiles" id="family-tiles"></div>
@@ -1304,6 +1316,17 @@
     pain: '<path d="M4 13c0-5 3.5-9 8-9s8 4 8 9-3 7-8 7-8-2-8-7Z"></path><path d="M4 13h16"></path>',
     sauce: '<path d="M7 2v6a5 5 0 0 0 10 0V2"></path><path d="M12 13v9"></path><rect x="7" y="2" width="10" height="3"></rect>',
     dessert: '<path d="M12 21c4-2 7-5.5 7-10a7 7 0 0 0-14 0c0 4.5 3 8 7 10Z"></path><path d="M12 8v3"></path>',
+  };
+  /* Bold, fully-saturated per-family colors used for the home tiles and the
+     expanded recipe "fiche" header band — distinct from FAMILIES[].color,
+     which stays the softer tone used for small pills/accents elsewhere. */
+  const FAMILY_BOLD = {
+    aperitif: "#c99a1e",
+    entree: "#3d5a73",
+    plat: "#1f5c4d",
+    pain: "#a8672f",
+    sauce: "#6b7a2e",
+    dessert: "#7a3160",
   };
 
   /* RECIPES:START */
@@ -4157,7 +4180,7 @@
     tilesEl.innerHTML = Object.entries(FAMILIES).map(([key, f]) => {
       const count = familyCount(key);
       const active = activeFamily === key;
-      return `<button type="button" class="family-tile" data-family="${key}" aria-pressed="${active}" style="--famcolor:${f.color}">
+      return `<button type="button" class="family-tile" data-family="${key}" aria-pressed="${active}" style="--famcolor:${FAMILY_BOLD[key] || f.color}">
         <svg class="family-tile-icon" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FAMILY_ICONS[key] || ""}</svg>
         <span>
           <span class="family-tile-label">${FAMILY_SHORT[key] || f.label}</span>
@@ -4466,7 +4489,7 @@
     const fam = FAMILIES[r.family];
     const isFav = FAVORITES.has(r.id);
     return `
-      <article class="card" data-id="${r.id}" data-open="false">
+      <article class="card" data-id="${r.id}" data-open="false" style="--famcolor:${FAMILY_BOLD[r.family] || fam.color}">
         ${r.photo ? `<img class="card-photo" src="${r.photo}" alt="">` : ""}
         <button class="fav-btn" type="button" data-fav="${r.id}" aria-pressed="${isFav}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}">
           <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -4852,7 +4875,7 @@
     if (!recipe) return;
     let changed = false;
     if (activeFamily !== "all" && recipe.family !== activeFamily) { activeFamily = "all"; changed = true; }
-    if (onlyFavorites && !FAVORITES.has(id)) { onlyFavorites = false; favFilterEl.setAttribute("aria-pressed", "false"); changed = true; }
+    if (onlyFavorites && !FAVORITES.has(id)) { onlyFavorites = false; favFilterEl.setAttribute("aria-pressed", "false"); document.getElementById("quick-fav-card").setAttribute("aria-pressed", "false"); changed = true; }
     if (query !== "") { query = ""; searchInput.value = ""; clearBtn.style.display = "none"; changed = true; }
     if (changed) { buildFamilySelect(); buildFamilyTiles(); render(); }
     const card = gridEl.querySelector(`.card[data-id="${id}"]`);
@@ -4963,6 +4986,7 @@
   favFilterEl.addEventListener("click", () => {
     onlyFavorites = !onlyFavorites;
     favFilterEl.setAttribute("aria-pressed", String(onlyFavorites));
+    document.getElementById("quick-fav-card").setAttribute("aria-pressed", String(onlyFavorites));
     render();
   });
 
