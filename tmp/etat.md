@@ -9,5 +9,5 @@
 - **Kit** : aucun
 
 ## Étape 3 — habillage
-- Inspirations reçues : aucune pour l'instant
-- Propositions lancées : aucune
+- Inspirations reçues : `tmp/inspirations/inspiration-1.webp` (illustration jaune), `inspiration-2.webp` (affiche rétro fruits), `inspiration-3.jpg` (mosaïque géométrique verte)
+- Propositions lancées : Style A (insp. 1), Style B (insp. 2), Style C (insp. 3) — en cours, en attente des URLs et du choix de l'utilisateur
