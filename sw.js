@@ -1,11 +1,11 @@
-const CACHE = "recettes-cache-v3";
+const CACHE = "recettes-cache-v4";
 const FONTS = [
   "./fonts/inter-latin.woff2",
   "./fonts/inter-vietnamese.woff2",
   "./fonts/anton-latin.woff2",
   "./fonts/anton-vietnamese.woff2",
 ];
-const APP_SHELL = ["./", "./index.html", ...FONTS];
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/hero.webp", ...FONTS];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));
