@@ -5576,8 +5576,7 @@
     K: 0.12,            // force de la perspective
     L_MAX: 1000,        // hauteur maximale de la pile
     CARD_H: 168,        // hauteur des fiches du fond
-    TAB_H: 50,          // hauteur visible d'une bande de fiche déjà vue
-    TABS: 3,            // nombre de bandes visibles
+    EXIT_PUSH: 170,     // accélération douce de la fiche qui sort par le bas
     FADE_FROM: 4.5,
     FADE_TO: 6,
   };
@@ -5749,49 +5748,35 @@
     const L = Math.min(PILE.L_MAX, Math.max(400, (y0 - 6) / (1 - 1 / (1 + PILE.K * 4))));
     const cont = pilePosition();
     if (!pileEl.hidden) pilePositions[activeFamily] = cont;
-    // Fiches déjà vues : elles remontent se ranger en bandes juste au-dessus des fiches du fond
-    // (là où il y a de la place), et redescendent quand on fait défiler dans l'autre sens.
-    const dTop = Math.max(0, Math.min(n - 1 - cont, PILE.FADE_FROM));
-    const yTop = y0 - L * (1 - 1 / (1 + PILE.K * dTop));
     let prevY = null;
     pileCards.forEach((c, i) => {
-      // d : 0 = devant, positif = au fond, négatif = déjà passée (rangée en bande).
+      // d : 0 = devant, positif = au fond, négatif = déjà passée (sortie par le bas).
       const d = n > 1 ? i - cont : 0;
-      const k = Math.max(0, -d);
-      let scale, y, opacity, h, peek;
-      if (d >= 0) {
-        scale = 1 / (1 + PILE.K * d);
-        y = y0 - L * (1 - scale);
-        opacity = d <= PILE.FADE_FROM ? 1 : Math.max(0, 1 - (d - PILE.FADE_FROM) / (PILE.FADE_TO - PILE.FADE_FROM));
-        h = d >= 1 ? PILE.CARD_H : frontH - (frontH - PILE.CARD_H) * d;
-        peek = prevY === null ? 9999 : Math.max(0, (prevY - y) / scale);
-        prevY = y;
-      } else {
-        scale = 1 - 0.035 * Math.min(k, 3);
-        const tabY = yTop - PILE.TAB_H * k;
-        y = k < 1 ? y0 + (yTop - PILE.TAB_H - y0) * k : tabY;
-        const room = Math.min(k < 1 ? 1 : (tabY >= 0 ? 1 : Math.max(0, 1 + tabY / 20)), 1);
-        opacity = k <= PILE.TABS ? room : Math.max(0, room * (1 - (k - PILE.TABS) * 2));
-        h = k < 1 ? frontH - (frontH - PILE.CARD_H) * k : PILE.CARD_H;
-        peek = 9999;
-        prevY = null;
-      }
+      const scale = 1 / (1 + PILE.K * Math.max(d, -1.5));
+      const y = y0 - L * (1 - scale) + (d < 0 ? PILE.EXIT_PUSH * d * d : 0);
+      const opacity = d < -1.5 ? 0
+        : d <= PILE.FADE_FROM ? 1
+        : Math.max(0, 1 - (d - PILE.FADE_FROM) / (PILE.FADE_TO - PILE.FADE_FROM));
+      const h = d >= 1 ? PILE.CARD_H : d <= 0 ? frontH : frontH - (frontH - PILE.CARD_H) * d;
       const front = d > -0.5 && d < 0.5;
+      // Hauteur visible de cette fiche (dans ses propres pixels) avant d'être cachée par celle de devant.
+      const peek = prevY === null ? 9999 : Math.max(0, (prevY - y) / scale);
+      prevY = y;
       c.el.style.setProperty("--peek", `${Math.min(peek, h + 40)}px`);
-      const tappable = opacity > 0.15;
+      const tappable = d > -0.5 && opacity > 0.15;
       c.d = d;
       const s = c.el.style;
       s.height = `${h}px`;
       s.transform = `translateX(-50%) translateY(${y}px) scale(${scale})`;
       s.opacity = opacity;
-      s.zIndex = d >= 0 ? Math.round(1000 - d * 10) : Math.round(990 - k * 10);
+      s.zIndex = Math.round(1000 - d * 10);
       s.pointerEvents = tappable ? "auto" : "none";
       if (c.front !== front || c.tappable !== tappable) {
         c.front = front;
         c.tappable = tappable;
         c.el.tabIndex = front ? 0 : -1;
         c.el.setAttribute("aria-hidden", tappable ? "false" : "true");
-        c.el.setAttribute("aria-label", front ? c.entry.title : d < 0 ? `Revenir à : ${c.entry.title}` : `Faire avancer : ${c.entry.title}`);
+        c.el.setAttribute("aria-label", front ? c.entry.title : `Faire avancer : ${c.entry.title}`);
       }
     });
   }
@@ -5799,8 +5784,7 @@
   // Taper la fiche de devant l'ouvre ; taper une fiche du fond fait avancer la pile jusqu'à elle.
   function onPileTap(c) {
     if (c.d > -0.5 && c.d < 0.5) { c.entry.open(); return; }
-    // Fiche du fond ou bande déjà vue : la pile se déplace jusqu'à elle (dans un sens ou dans l'autre).
-    pileScrollEl.scrollTo({ top: pileScrollEl.scrollTop - c.d * PILE.STEP, behavior: "smooth" });
+    if (c.d >= 0.5) pileScrollEl.scrollTo({ top: pileScrollEl.scrollTop - c.d * PILE.STEP, behavior: "smooth" });
   }
 
   function showPile() {
