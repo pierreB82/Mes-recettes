@@ -32,7 +32,8 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (tuiles de familles) reste affiché.
 - "Pour combien" (personnes ou pièces) vient de la constante `PORTIONS` (par `id` de recette) ; à compléter quand on ajoute une recette. La pastille "À prévoir la veille" est déduite du temps et du sous-titre (`needsDayBefore`).
 - Fond de page en mode clair : dégradé miel (`--page-bg-image`).
-- En-tête : l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64) au centre, réglages et aide en haut à droite ; le titre « Marmotton » n'est plus affiché, il reste pour les lecteurs d'écran.
+- En-tête : l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64) au centre ; à droite, en colonne, les boutons thème, réglages et aide ; le titre « Marmotton » n'est plus affiché, il reste pour les lecteurs d'écran.
+- Thème : le bouton `#theme-btn` passe de automatique (suit le téléphone) à clair puis sombre ; le choix est gardé dans `localStorage` (clé `marmotton-theme`) et appliqué dans le `<head>` avant l'affichage via `data-theme` sur `<html>`.
 
 ## Mode cuisine (carrousel pas à pas)
 
