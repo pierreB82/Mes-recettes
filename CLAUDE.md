@@ -49,6 +49,7 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 ## Hauteur d'écran sur iPhone installé
 
 - Sur iPhone, l'appli installée a montré une bande vide en bas (pile, mode cuisine) : la hauteur « fixe » annoncée est plus courte que l'écran. `syncAppHeight()` pose `--app-h` (hauteur réelle de l'écran en mode installé, `100%` sinon) ; la pile (`body.pile-mode > .wrap`), la fiche plein écran et les `.cook-overlay` s'en servent comme hauteur. Le mode cuisine n'a plus de marge basse et reprend le fond dégradé miel (en-tête et barre du bas transparents, sans flou).
+- Clavier : tant qu'un champ de saisie est actif (notes, recherche…), `--app-h` / `--app-top` suivent la partie visible (`visualViewport`) et le champ est ramené au milieu de l'écran ; on ne remet pas la page à zéro pendant la saisie.
 - Diagnostic : appui long (0,7 s) sur « MARMOTTON » affiche les dimensions vues par le téléphone (`inner`, `screen`, `visual`, hauteur d'un élément fixe).
 
 ## Accessibilité et typographie
