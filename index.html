@@ -5137,6 +5137,7 @@
       overlay.remove();
       document.removeEventListener("keydown", onKey);
       updateResume();
+      resyncSoon();
     }
     function onKey(e) {
       if (e.key === "Escape") close();
@@ -5595,8 +5596,22 @@
     } catch (e) {}
     document.documentElement.style.setProperty("--app-h", h ? `${h}px` : "100%");
   }
+  // iOS peut décaler ou raccourcir la fenêtre après l'ouverture d'une fiche plein écran ou du mode cuisine :
+  // on recale la hauteur, la position de la page et la pile à chaque retour, et une fois de plus juste après.
+  function resyncViewport() {
+    syncAppHeight();
+    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+    if (typeof relayoutPile === "function") relayoutPile();
+  }
+  function resyncSoon() {
+    resyncViewport();
+    requestAnimationFrame(resyncViewport);
+    setTimeout(resyncViewport, 350);
+  }
   syncAppHeight();
-  ["resize", "orientationchange", "pageshow"].forEach(ev => window.addEventListener(ev, syncAppHeight));
+  ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, resyncSoon));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncSoon(); });
+  if (window.visualViewport) ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, resyncViewport));
 
   // Diagnostic : appui long sur « MARMOTTON » affiche les dimensions vues par le téléphone.
   (function () {
@@ -5612,7 +5627,7 @@
         const vv = window.visualViewport;
         const box = document.createElement("pre");
         box.style.cssText = "position:fixed;z-index:999;left:8px;right:8px;top:90px;margin:0;padding:10px;background:#fff;color:#000;font:12px/1.4 monospace;border:2px solid #000;white-space:pre-wrap";
-        box.textContent = [`inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`, `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "?"}`, `fixed 100% = ${fixedH}`, `app-h ${document.documentElement.style.getPropertyValue("--app-h")}`, `standalone ${navigator.standalone}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
+        box.textContent = [`inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`, `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "?"}`, `fixed 100% = ${fixedH}`, `scrollY ${Math.round(scrollY)}`, `wrap ${(() => { const w = document.querySelector("body > .wrap").getBoundingClientRect(); return Math.round(w.top) + "→" + Math.round(w.bottom); })()}`, `pile ${(() => { const w = pileScrollEl.getBoundingClientRect(); return Math.round(w.top) + "→" + Math.round(w.bottom); })()}`, `app-h ${document.documentElement.style.getPropertyValue("--app-h")}`, `standalone ${navigator.standalone}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
         box.addEventListener("click", () => box.remove());
         document.body.appendChild(box);
       }, 700);
@@ -5875,6 +5890,7 @@
     const page = document.querySelector("body > .wrap");
     if (page) page.inert = false;
     document.removeEventListener("keydown", onSheetKey);
+    resyncSoon();
     if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus({ preventScroll: true });
   }
 
