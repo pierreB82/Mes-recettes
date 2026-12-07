@@ -5577,7 +5577,6 @@
     L_MAX: 1000,        // hauteur maximale de la pile
     CARD_H: 168,        // hauteur des fiches du fond
     EXIT_PUSH: 170,     // accélération douce de la fiche qui sort par le bas
-    LIFT_MAX: 1000,     // remontée maximale de la pile quand il reste peu de fiches
     FADE_FROM: 4.5,
     FADE_TO: 6,
   };
@@ -5749,16 +5748,12 @@
     const L = Math.min(PILE.L_MAX, Math.max(400, (y0 - 6) / (1 - 1 / (1 + PILE.K * 4))));
     const cont = pilePosition();
     if (!pileEl.hidden) pilePositions[activeFamily] = cont;
-    // Quand il reste peu de fiches derrière, la pile remonte un peu : le vide se partage entre le haut et le bas.
-    const dTop = Math.max(0, Math.min(n - 1 - cont, PILE.FADE_FROM));
-    const yTop = y0 - L * (1 - 1 / (1 + PILE.K * dTop));
-    const lift = Math.min(PILE.LIFT_MAX, Math.max(0, yTop - 6) * 0.5);
     let prevY = null;
     pileCards.forEach((c, i) => {
       // d : 0 = devant, positif = au fond, négatif = déjà passée (sortie par le bas).
       const d = n > 1 ? i - cont : 0;
       const scale = 1 / (1 + PILE.K * Math.max(d, -1.5));
-      const y = y0 - lift * Math.max(0, Math.min(1, 1 + d)) - L * (1 - scale) + (d < 0 ? PILE.EXIT_PUSH * d * d : 0);
+      const y = y0 - L * (1 - scale) + (d < 0 ? PILE.EXIT_PUSH * d * d : 0);
       const opacity = d < -1.5 ? 0
         : d <= PILE.FADE_FROM ? 1
         : Math.max(0, 1 - (d - PILE.FADE_FROM) / (PILE.FADE_TO - PILE.FADE_FROM));
