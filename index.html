@@ -288,7 +288,7 @@
   .hero-logo {
     display: block;
     width: auto;
-    height: 112px;
+    height: clamp(110px, 18.5dvh, 156px);
     margin: 0 auto;
   }
   .install-help-btn {
@@ -941,7 +941,9 @@
   body.pile-on .family-tiles,
   body.pile-on .family-reset-row { display: none; }
   body.pile-mode { overflow: hidden; height: 100dvh; }
-  body.pile-mode main.wrap { padding-top: 0.2rem; padding-bottom: 0; }
+  body.pile-mode main.wrap { padding-top: 0 !important; padding-bottom: 0; }
+  body.pile-on .top-inner { padding-bottom: 0.25rem; }
+  body.pile-on .filter-row { margin-top: 0; }
   .pile[hidden] { display: none; }
   .pile-safe { position: absolute; visibility: hidden; height: env(safe-area-inset-bottom); width: 1px; }
   .pile-head {
@@ -5538,7 +5540,7 @@
     const frontH = Math.min(300, Math.max(240, boxH * 0.45)) + pileSafeBottom;
     const y0 = boxH - frontH;
     // Sur les petits écrans, on resserre la pile pour garder 4 fiches visibles derrière.
-    const L = Math.min(PILE.L_MAX, Math.max(400, (y0 - 12) / (1 - 1 / (1 + PILE.K * 4))));
+    const L = Math.min(PILE.L_MAX, Math.max(400, (y0 - 6) / (1 - 1 / (1 + PILE.K * 4))));
     const cont = pilePosition();
     if (!pileEl.hidden) pilePositions[activeFamily] = cont;
     pileCards.forEach((c, i) => {
