@@ -23,6 +23,16 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - À la publication, l'appli appelle l'API GitHub Contents pour réécrire le bloc `RECIPES` directement dans `index.html` sur la branche `main`, et commite le changement (pas de relecture/PR, publication immédiate). GitHub Pages republie automatiquement ; les autres appareils récupèrent la mise à jour au chargement suivant (service worker réseau-prioritaire).
 - Repo/branche/chemin ciblés par ce mécanisme : constantes `REPO_OWNER`, `REPO_NAME`, `REPO_BRANCH`, `REPO_FILE_PATH` en haut du script principal.
 
+## Accueil en pile de fiches
+
+- L'accueil affiche une pile de fiches en perspective : d'abord les familles (`TILE_GROUPS`), puis, quand on tape la famille de devant, les recettes de cette famille (bouton retour `#pile-back`). La fiche de devant est en bas de l'écran, les autres remontent en rétrécissant ; glisser vers le bas fait avancer la pile, en boucle. Taper une fiche du fond fait avancer la pile jusqu'à elle.
+- Technique : `#pile-scroll` contient une grande zone invisible (`#pile-spacer`) qui démarre au milieu (`PILE.MID`) ; la pile (`#pile-box`, `position: sticky`) est recalculée à chaque défilement par `layoutPile()`. Réglages dans la constante `PILE`.
+- Taper la recette de devant ouvre la fiche complète en plein écran (`openRecipeSheet`, même rendu `cardHTML` et mêmes boutons que la liste, via `bindCardHandlers`).
+- La recherche et les Favoris gardent l'affichage en liste (`#grid`) et cherchent dans toutes les familles.
+- Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (mosaïque + tuiles de familles) reste affiché.
+- "Pour combien" (personnes ou pièces) vient de la constante `PORTIONS` (par `id` de recette) ; à compléter quand on ajoute une recette. La pastille "À prévoir la veille" est déduite du temps et du sous-titre (`needsDayBefore`).
+- Fond de page en mode clair : dégradé miel (`--page-bg-image`).
+
 ## Mode cuisine (carrousel pas à pas)
 
 - Bouton "Mode cuisine" sur chaque recette (fonction `openCookMode`). Affiche un carrousel plein écran, une étape à la fois, construit à partir des `steps` existants de `RECIPES` (chaque étape d'une section devient une carte ; les sections avec seulement des `notes` sont regroupées sur une dernière carte "Notes"). Aucune nouvelle structure de données : rien à migrer, les 24 recettes existantes fonctionnent telles quelles.
