@@ -61,6 +61,7 @@
 
   :root {
     --app-h: 100%;
+    --app-top: 0px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --paper: #fffaeb;
@@ -1025,7 +1026,7 @@
   /* L'écran est une colonne : l'en-tête, puis la pile qui prend tout le reste, jusqu'au bord bas. */
   body.pile-mode > .wrap {
     position: fixed;
-    inset: 0 0 auto 0;
+    inset: var(--app-top, 0px) 0 auto 0;
     height: var(--app-h);
     display: flex;
     flex-direction: column;
@@ -1216,7 +1217,7 @@
   /* Fiche recette ouverte depuis la pile, en plein écran */
   .recipe-sheet {
     position: fixed;
-    inset: 0 0 auto 0;
+    inset: var(--app-top, 0px) 0 auto 0;
     height: var(--app-h);
     z-index: 90;
     background: var(--paper);
@@ -1235,7 +1236,7 @@
 
   .cook-overlay {
     position: fixed;
-    inset: 0 0 auto 0;
+    inset: var(--app-top, 0px) 0 auto 0;
     height: var(--app-h);
     z-index: 100;
     background: var(--paper);
@@ -5585,22 +5586,32 @@
   })();
   // Sur iPhone, une fois l'appli installée, la hauteur annoncée par le navigateur peut être plus courte que l'écran
   // (bande vide en bas) : on prend alors la hauteur réelle de l'écran.
+  function isTyping() {
+    const el = document.activeElement;
+    return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  }
   function syncAppHeight() {
-    let h = 0;
+    let h = 0, top = 0;
     try {
       const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-      if (standalone) {
+      if (isTyping() && window.visualViewport) {
+        // Clavier ouvert : la fiche se cale sur la partie réellement visible, pour que le champ reste à l'écran.
+        h = Math.round(window.visualViewport.height);
+        top = Math.round(window.visualViewport.offsetTop);
+      } else if (standalone) {
         const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
         h = Math.max(window.innerWidth <= window.innerHeight ? long : short, window.innerHeight);
       }
     } catch (e) {}
-    document.documentElement.style.setProperty("--app-h", h ? `${h}px` : "100%");
+    const root = document.documentElement.style;
+    root.setProperty("--app-h", h ? `${h}px` : "100%");
+    root.setProperty("--app-top", `${top}px`);
   }
   // iOS peut décaler ou raccourcir la fenêtre après l'ouverture d'une fiche plein écran ou du mode cuisine :
   // on recale la hauteur, la position de la page et la pile à chaque retour, et une fois de plus juste après.
   function resyncViewport() {
     syncAppHeight();
-    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+    if (!isTyping() && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0, 0);
     if (typeof relayoutPile === "function") relayoutPile();
   }
   function resyncSoon() {
@@ -5611,7 +5622,27 @@
   syncAppHeight();
   ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, resyncSoon));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncSoon(); });
-  if (window.visualViewport) ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, resyncViewport));
+  // Écrire une note : à l'ouverture du clavier on recale la fiche, puis on amène le champ au milieu de l'écran.
+  document.addEventListener("focusin", (e) => {
+    if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    const field = e.target;
+    resyncViewport();
+    [250, 600].forEach(ms => setTimeout(() => {
+      if (document.activeElement !== field) return;
+      resyncViewport();
+      field.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, ms));
+  });
+  document.addEventListener("focusout", () => setTimeout(resyncSoon, 100));
+  if (window.visualViewport) {
+    ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, resyncViewport));
+    let keepFieldTimer = 0;
+    window.visualViewport.addEventListener("resize", () => {
+      if (!isTyping()) return;
+      clearTimeout(keepFieldTimer);
+      keepFieldTimer = setTimeout(() => { if (isTyping()) document.activeElement.scrollIntoView({ block: "center", behavior: "smooth" }); }, 150);
+    });
+  }
 
   // Diagnostic : appui long sur « MARMOTTON » affiche les dimensions vues par le téléphone.
   (function () {
