@@ -25,15 +25,23 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 
 ## Accueil en pile de fiches
 
-- L'accueil affiche une pile de fiches en perspective : d'abord les familles (`TILE_GROUPS`), puis, quand on tape la famille de devant, les recettes de cette famille (bouton retour `#pile-back`). La fiche de devant est en bas de l'écran, les autres remontent en rétrécissant ; glisser vers le bas fait avancer la pile, jusqu'à la dernière fiche (pas de boucle : on revient en glissant dans l'autre sens). Taper une fiche du fond fait avancer la pile jusqu'à elle. La position est mémorisée par niveau.
+- L'accueil affiche une pile de fiches en perspective : d'abord les familles (`TILE_GROUPS`, dans l'ordre d'un repas : Pains, Sauces, Apéritifs, Entrées, Plats, Desserts), puis, quand on tape la famille de devant, les recettes de cette famille (bouton retour `#pile-back`). La fiche de devant est en bas de l'écran, les autres remontent en rétrécissant ; glisser vers le bas fait avancer la pile, jusqu'à la dernière fiche (pas de boucle : on revient en glissant dans l'autre sens). Taper une fiche du fond fait avancer la pile jusqu'à elle. La position est mémorisée par niveau.
+- Mise en page : en mode pile, la page est une colonne plein écran (`body.pile-mode > .wrap` en `position: fixed; inset: 0`, flex) ; l'en-tête garde sa hauteur et `#pile-scroll` prend tout le reste, jusqu'au bord bas (la fiche de devant touche le bas de l'écran, pas de bandeau). La hauteur de `#pile-box` est lue par un `ResizeObserver`, jamais calculée depuis `window.innerHeight` (mal rapporté au lancement sur iPhone). Variables `--safe-top` / `--safe-bottom` pour les zones sûres.
+- À la première ouverture la pile fait un petit va-et-vient puis revient sur la première fiche. Les fiches du fond s'effacent en bas (`--peek`, `.pile-card::after`) au lieu d'avoir une ligne coupée.
 - Technique : `#pile-scroll` (toute la largeur de l'écran) contient une zone invisible (`#pile-spacer`) d'un cran par fiche ; la pile (`#pile-box`, `position: sticky`) est recalculée à chaque défilement par `layoutPile()`. Réglages dans la constante `PILE`.
 - Taper la recette de devant ouvre la fiche complète en plein écran (`openRecipeSheet`, même rendu `cardHTML` et mêmes boutons que la liste, via `bindCardHandlers`).
-- La recherche et les Favoris gardent l'affichage en liste (`#grid`) et cherchent dans toutes les familles.
+- La recherche et les Favoris gardent l'affichage en liste (`#grid`) et cherchent dans toutes les familles. Une seule façon d'ouvrir une recette : taper une carte (pile, résultat de recherche, favoris, lien lié, lien `#id`) ouvre la fiche plein écran (`openRecipeSheet`). Fermeture : le chevron ‹ de la bande de couleur (ou Échap) ; pendant que la fiche est ouverte, la page derrière est `inert`.
+- Pendant une recherche (champ actif ou texte saisi, classe `body.searching`) l'illustration se replie ; dans une famille (`body.in-family`) elle rétrécit. Messages « rien trouvé » / « aucun favori » dans `#empty` (tutoiement).
 - Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (tuiles de familles) reste affiché.
 - "Pour combien" (personnes ou pièces) vient de la constante `PORTIONS` (par `id` de recette) ; à compléter quand on ajoute une recette. La pastille "À prévoir la veille" est déduite du temps et du sous-titre (`needsDayBefore`).
 - Fond de page en mode clair : dégradé miel (`--page-bg-image`).
-- En-tête : l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64) au centre ; à droite, en colonne, les boutons thème, réglages et aide ; le titre « Marmotton » n'est plus affiché, il reste pour les lecteurs d'écran.
+- En-tête : une barre du haut (`.topbar`) avec l'aide « ? » à gauche, le mot-symbole « MARMOTTON » (`h1.wordmark`, Anton espacé) au centre, thème + réglages à droite ; dessous l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64). Le haut de l'en-tête est décalé de `--safe-top` + 0,6 rem pour sortir de la zone floue d'iOS.
 - Thème : le bouton `#theme-btn` passe de automatique (suit le téléphone) à clair puis sombre ; le choix est gardé dans `localStorage` (clé `marmotton-theme`) et appliqué dans le `<head>` avant l'affichage via `data-theme` sur `<html>`.
+
+## Accessibilité et typographie
+
+- `<html lang="fr">` ; zoom autorisé (pas de `maximum-scale`), champs de saisie à 16 px minimum pour éviter le zoom automatique d'iOS ; `--ink-faint` ≥ 4,5:1 sur le papier (clair et sombre).
+- `nbsp()` (appelée par `qText`) insère des espaces insécables entre un nombre et son unité (`180 °C`, `140 g`, `5 min`) et avant `: ; ! ? »` ; `.qty-inline` ne se coupe pas. Le titre de la page et `theme-color` suivent le thème clair/sombre.
 
 ## Quantités dans le texte
 
