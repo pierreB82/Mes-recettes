@@ -38,6 +38,14 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - En-tête : une barre du haut (`.topbar`) avec l'aide « ? » à gauche, le mot-symbole « MARMOTTON » (`h1.wordmark`, Anton espacé) au centre, thème + réglages à droite ; dessous l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64). Le haut de l'en-tête est décalé de `--safe-top` + 0,6 rem pour sortir de la zone floue d'iOS.
 - Thème : le bouton `#theme-btn` passe de automatique (suit le téléphone) à clair puis sombre ; le choix est gardé dans `localStorage` (clé `marmotton-theme`) et appliqué dans le `<head>` avant l'affichage via `data-theme` sur `<html>`.
 
+## Fichiers, installation et reprise
+
+- Les images ne sont plus codées dans `index.html` : `icons/` contient les `apple-touch-icon-*.jpg`, `hero.webp` (illustration de l'en-tête) et `icon-192/512.png` ; `manifest.webmanifest` décrit l'appli installable. `sw.js` (cache `recettes-cache-v4`) précharge le manifeste et l'illustration.
+- Mode cuisine : l'étape atteinte est mémorisée (`localStorage`, clé `marmotton-cook`, 24 h). Si elle est > 1, l'accueil affiche une pastille « Reprendre l'étape N/M · recette » (`#resume-chip`) qui rouvre le mode cuisine à cette étape ; elle disparaît en terminant.
+- Le va-et-vient de la pile ne se joue qu'aux 3 premiers lancements (`marmotton-nudges`).
+- En thème sombre, l'illustration a un liseré clair (`filter: drop-shadow`) pour rester lisible.
+- Titres de recettes volontairement courts (le détail va dans le sous-titre).
+
 ## Accessibilité et typographie
 
 - `<html lang="fr">` ; zoom autorisé (pas de `maximum-scale`), champs de saisie à 16 px minimum pour éviter le zoom automatique d'iOS ; `--ink-faint` ≥ 4,5:1 sur le papier (clair et sombre).
