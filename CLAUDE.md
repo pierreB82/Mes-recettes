@@ -35,6 +35,14 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - En-tête : l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64) au centre ; à droite, en colonne, les boutons thème, réglages et aide ; le titre « Marmotton » n'est plus affiché, il reste pour les lecteurs d'écran.
 - Thème : le bouton `#theme-btn` passe de automatique (suit le téléphone) à clair puis sombre ; le choix est gardé dans `localStorage` (clé `marmotton-theme`) et appliqué dans le `<head>` avant l'affichage via `data-theme` sur `<html>`.
 
+## Quantités dans le texte
+
+- Dans `steps`, `notes`, `intro`, `subtitle` et `heading`, on entoure d'accolades ce qui doit suivre le choix des portions : `Incorporer {140 g} de fromage`, `Diviser en {6} pâtons de 260 g`, `pour {4} personnes`. Le nombre de pièces et les quantités se marquent ; une taille unitaire (« pâtons de 260 g »), un rapport (« 1 litre d'eau par 100 g ») ou une longueur (« 1 cm ») ne se marquent pas.
+- Rendu : `qText()` remplace `{…}` par un `<span class="qty-inline">` recalculé par `applyScale()` (fiche), ou par le texte déjà multiplié (mode cuisine, partage). `stripQ()` retire les accolades pour la recherche et la détection des minuteurs.
+- Calcul : `scaleQtyString()` gère les fractions (`1/3`, `½`, `1½`), les plages (`350 à 400 g`) et arrondit lisiblement (fractions pour les cuillères et pièces, décimales pour poids et volumes).
+- Exception connue : « souvent 4 œufs et demi suffisent » (gougères) n'est pas marqué, « et demi » ne se multiplie pas correctement.
+- Les accolades sont visibles dans l'éditeur de recette (un rappel y est affiché) et sont conservées à l'enregistrement.
+
 ## Mode cuisine (carrousel pas à pas)
 
 - Bouton "Mode cuisine" sur chaque recette (fonction `openCookMode`). Affiche un carrousel plein écran, une étape à la fois, construit à partir des `steps` existants de `RECIPES` (chaque étape d'une section devient une carte ; les sections avec seulement des `notes` sont regroupées sur une dernière carte "Notes"). Aucune nouvelle structure de données : rien à migrer, les 24 recettes existantes fonctionnent telles quelles.
@@ -42,7 +50,7 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Panneau "Ingrédients" déroulant en haut de l'écran, avec le sélecteur de portions (`SCALES`, partagé avec la vue normale) qui recalcule les quantités affichées dans ce panneau.
 - Minuteur : si une étape contient une durée détectée (moteur existant `extractDurations`), un gros bouton Démarrer/Pause/Réinitialiser apparaît sur la carte. Il pilote le même minuteur flottant que les puces de durée de la vue normale (`ACTIVE_TIMERS`), donc il continue de tourner en changeant de carte ou en fermant le mode cuisine.
 - Wake Lock (`navigator.wakeLock`) tant que le mode cuisine est ouvert, avec repli silencieux si l'API n'est pas disponible.
-- Limite assumée : pour les recettes existantes, les quantités des étapes sont écrites en texte libre (pas de référence à un ingrédient précis) ; le sélecteur de portions ne recalcule donc que le panneau "Ingrédients", pas le texte des étapes elles-mêmes (déjà le cas dans le reste de l'appli).
+- Les quantités écrites dans le texte des étapes suivent aussi le sélecteur de portions, si elles sont marquées avec des accolades (voir « Quantités dans le texte »).
 
 ## Notes
 
