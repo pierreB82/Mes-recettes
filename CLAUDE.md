@@ -46,6 +46,11 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - En thème sombre, l'illustration a un liseré clair (`filter: drop-shadow`) pour rester lisible.
 - Titres de recettes volontairement courts (le détail va dans le sous-titre).
 
+## Hauteur d'écran sur iPhone installé
+
+- Sur iPhone, l'appli installée a montré une bande vide en bas (pile, mode cuisine) : la hauteur « fixe » annoncée est plus courte que l'écran. `syncAppHeight()` pose `--app-h` (hauteur réelle de l'écran en mode installé, `100%` sinon) ; la pile (`body.pile-mode > .wrap`), la fiche plein écran et les `.cook-overlay` s'en servent comme hauteur. Le mode cuisine n'a plus de marge basse et reprend le fond dégradé miel (en-tête et barre du bas transparents, sans flou).
+- Diagnostic : appui long (0,7 s) sur « MARMOTTON » affiche les dimensions vues par le téléphone (`inner`, `screen`, `visual`, hauteur d'un élément fixe).
+
 ## Accessibilité et typographie
 
 - `<html lang="fr">` ; zoom autorisé (pas de `maximum-scale`), champs de saisie à 16 px minimum pour éviter le zoom automatique d'iOS ; `--ink-faint` ≥ 4,5:1 sur le papier (clair et sombre).

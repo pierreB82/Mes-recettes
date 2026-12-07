@@ -60,6 +60,7 @@
   }
 
   :root {
+    --app-h: 100%;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --paper: #fffaeb;
@@ -1024,7 +1025,8 @@
   /* L'écran est une colonne : l'en-tête, puis la pile qui prend tout le reste, jusqu'au bord bas. */
   body.pile-mode > .wrap {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto 0;
+    height: var(--app-h);
     display: flex;
     flex-direction: column;
     padding: 0 1.5rem;
@@ -1074,8 +1076,8 @@
   .pile-scroll {
     position: relative;
     /* Toute la largeur de l'écran est utilisable pour faire défiler, marges comprises. */
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+    margin-left: -3rem;
+    margin-right: -3rem;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
@@ -1214,7 +1216,8 @@
   /* Fiche recette ouverte depuis la pile, en plein écran */
   .recipe-sheet {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto 0;
+    height: var(--app-h);
     z-index: 90;
     background: var(--paper);
     background-image: var(--page-bg-image);
@@ -1232,9 +1235,11 @@
 
   .cook-overlay {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto 0;
+    height: var(--app-h);
     z-index: 100;
     background: var(--paper);
+    background-image: var(--page-bg-image);
     overflow-y: auto;
     padding-bottom: calc(3rem + env(safe-area-inset-bottom));
   }
@@ -1245,8 +1250,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(6px);
+    background: transparent;
     border-bottom: 1px solid var(--line);
     padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 1rem;
   }
@@ -1283,6 +1287,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding-bottom: 0;
   }
   .cook-carousel .cook-header {
     position: static;
@@ -1304,7 +1309,7 @@
     text-align: center;
     font-size: 0.85rem;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--ink);
     letter-spacing: 0.02em;
   }
   .cook-ing-drawer {
@@ -1387,7 +1392,7 @@
     gap: 0.6rem;
     padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    background: transparent;
   }
   .cook-nav-btn {
     flex: 1 1 auto;
@@ -5577,6 +5582,44 @@
   const pileReduced = (() => {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   })();
+  // Sur iPhone, une fois l'appli installée, la hauteur annoncée par le navigateur peut être plus courte que l'écran
+  // (bande vide en bas) : on prend alors la hauteur réelle de l'écran.
+  function syncAppHeight() {
+    let h = 0;
+    try {
+      const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (standalone) {
+        const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
+        h = Math.max(window.innerWidth <= window.innerHeight ? long : short, window.innerHeight);
+      }
+    } catch (e) {}
+    document.documentElement.style.setProperty("--app-h", h ? `${h}px` : "100%");
+  }
+  syncAppHeight();
+  ["resize", "orientationchange", "pageshow"].forEach(ev => window.addEventListener(ev, syncAppHeight));
+
+  // Diagnostic : appui long sur « MARMOTTON » affiche les dimensions vues par le téléphone.
+  (function () {
+    const mark = document.querySelector(".wordmark");
+    let timer = 0;
+    mark.addEventListener("pointerdown", () => {
+      timer = setTimeout(() => {
+        const probe = document.createElement("div");
+        probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100%;visibility:hidden";
+        document.body.appendChild(probe);
+        const fixedH = probe.getBoundingClientRect().height;
+        probe.remove();
+        const vv = window.visualViewport;
+        const box = document.createElement("pre");
+        box.style.cssText = "position:fixed;z-index:999;left:8px;right:8px;top:90px;margin:0;padding:10px;background:#fff;color:#000;font:12px/1.4 monospace;border:2px solid #000;white-space:pre-wrap";
+        box.textContent = [`inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`, `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "?"}`, `fixed 100% = ${fixedH}`, `app-h ${document.documentElement.style.getPropertyValue("--app-h")}`, `standalone ${navigator.standalone}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
+        box.addEventListener("click", () => box.remove());
+        document.body.appendChild(box);
+      }, 700);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => mark.addEventListener(ev, () => clearTimeout(timer)));
+  })();
+
   const pileEl = document.getElementById("pile");
   const pileScrollEl = document.getElementById("pile-scroll");
   const pileBoxEl = document.getElementById("pile-box");
