@@ -25,8 +25,8 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 
 ## Accueil en pile de fiches
 
-- L'accueil affiche une pile de fiches en perspective : d'abord les familles (`TILE_GROUPS`), puis, quand on tape la famille de devant, les recettes de cette famille (bouton retour `#pile-back`). La fiche de devant est en bas de l'écran, les autres remontent en rétrécissant ; glisser vers le bas fait avancer la pile, en boucle. Taper une fiche du fond fait avancer la pile jusqu'à elle.
-- Technique : `#pile-scroll` contient une grande zone invisible (`#pile-spacer`) qui démarre au milieu (`PILE.MID`) ; la pile (`#pile-box`, `position: sticky`) est recalculée à chaque défilement par `layoutPile()`. Réglages dans la constante `PILE`.
+- L'accueil affiche une pile de fiches en perspective : d'abord les familles (`TILE_GROUPS`), puis, quand on tape la famille de devant, les recettes de cette famille (bouton retour `#pile-back`). La fiche de devant est en bas de l'écran, les autres remontent en rétrécissant ; glisser vers le bas fait avancer la pile, jusqu'à la dernière fiche (pas de boucle : on revient en glissant dans l'autre sens). Taper une fiche du fond fait avancer la pile jusqu'à elle. La position est mémorisée par niveau.
+- Technique : `#pile-scroll` (toute la largeur de l'écran) contient une zone invisible (`#pile-spacer`) d'un cran par fiche ; la pile (`#pile-box`, `position: sticky`) est recalculée à chaque défilement par `layoutPile()`. Réglages dans la constante `PILE`.
 - Taper la recette de devant ouvre la fiche complète en plein écran (`openRecipeSheet`, même rendu `cardHTML` et mêmes boutons que la liste, via `bindCardHandlers`).
 - La recherche et les Favoris gardent l'affichage en liste (`#grid`) et cherchent dans toutes les familles.
 - Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (mosaïque + tuiles de familles) reste affiché.
