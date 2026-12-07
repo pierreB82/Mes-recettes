@@ -29,9 +29,10 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Technique : `#pile-scroll` (toute la largeur de l'écran) contient une zone invisible (`#pile-spacer`) d'un cran par fiche ; la pile (`#pile-box`, `position: sticky`) est recalculée à chaque défilement par `layoutPile()`. Réglages dans la constante `PILE`.
 - Taper la recette de devant ouvre la fiche complète en plein écran (`openRecipeSheet`, même rendu `cardHTML` et mêmes boutons que la liste, via `bindCardHandlers`).
 - La recherche et les Favoris gardent l'affichage en liste (`#grid`) et cherchent dans toutes les familles.
-- Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (mosaïque + tuiles de familles) reste affiché.
+- Si le téléphone est réglé sur "Réduire les animations", la pile est désactivée et l'ancien accueil (tuiles de familles) reste affiché.
 - "Pour combien" (personnes ou pièces) vient de la constante `PORTIONS` (par `id` de recette) ; à compléter quand on ajoute une recette. La pastille "À prévoir la veille" est déduite du temps et du sous-titre (`needsDayBefore`).
 - Fond de page en mode clair : dégradé miel (`--page-bg-image`).
+- En-tête : l'illustration (marmite en mosaïque, fond transparent, image `.hero-logo` en base64) au centre, réglages et aide en haut à droite ; le titre « Marmotton » n'est plus affiché, il reste pour les lecteurs d'écran.
 
 ## Mode cuisine (carrousel pas à pas)
 
