@@ -238,20 +238,6 @@
     border-right: 7px solid transparent;
     border-bottom: 8.5px solid var(--paper-raised);
   }
-  .logo-slot {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--surface-beige);
-  }
-  .logo-slot img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
   h1.title {
     margin: 0 0 0.55rem;
     font-size: clamp(1.35rem, 4vw, 1.8rem);
@@ -944,6 +930,9 @@
   }
   .pile-scroll {
     position: relative;
+    /* Toute la largeur de l'écran est utilisable pour faire défiler, marges comprises. */
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
@@ -958,8 +947,8 @@
   .pile-card {
     position: absolute;
     top: 0;
-    left: 0;
-    right: 14px;
+    left: 50%;
+    width: min(calc(100% - 3rem), 640px);
     transform-origin: 50% 0;
     overflow: hidden;
     display: flex;
@@ -1064,25 +1053,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .pile-track {
-    position: absolute;
-    right: 2px;
-    top: 30%;
-    width: 4px;
-    height: 140px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-    pointer-events: none;
-    z-index: 5000;
-  }
-  .pile-track[hidden] { display: none; }
-  .pile-thumb {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--ink) 60%, transparent);
   }
 
   /* Fiche recette ouverte depuis la pile, en plein écran */
@@ -1624,7 +1594,6 @@
     <div class="top-inner">
       <div class="brand-row">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div class="logo-slot"><img src="data:image/jpeg;base64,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" alt="Marmotton"></div>
           <div>
             <p class="eyebrow">Bonjour</p>
             <h1 class="title display">Marmotton</h1>
@@ -1712,7 +1681,6 @@
       </div>
       <div class="pile-scroll" id="pile-scroll">
         <div class="pile-box" id="pile-box">
-          <div class="pile-track" id="pile-track" aria-hidden="true"><div class="pile-thumb" id="pile-thumb"></div></div>
         </div>
         <div id="pile-spacer"></div>
       </div>
@@ -5388,12 +5356,8 @@
     L_MAX: 1000,        // hauteur maximale de la pile
     CARD_H: 168,        // hauteur des fiches du fond
     EXIT_PUSH: 170,     // accélération douce de la fiche qui sort par le bas
-    EXIT_RANGE: 2,
     FADE_FROM: 4.5,
     FADE_TO: 6,
-    SPACER: 40000,
-    MID: 20000,         // on démarre au milieu pour pouvoir glisser dans les deux sens
-    TRACK_H: 140,
   };
   const pileReduced = (() => {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
@@ -5404,8 +5368,7 @@
   const pileSpacerEl = document.getElementById("pile-spacer");
   const pileHeadEl = document.getElementById("pile-head");
   const pileHeadingEl = document.getElementById("pile-heading");
-  const pileTrackEl = document.getElementById("pile-track");
-  const pileThumbEl = document.getElementById("pile-thumb");
+  const pilePositions = {};  // position mémorisée par niveau (accueil, chaque famille)
   let pileCards = [];
   let pileCount = 0;
   let pileSignature = "";
@@ -5461,29 +5424,36 @@
       .map(r => ({ title: r.title, html: pileRecipeHTML(r), open: () => openRecipeSheet(r.id) }));
   }
 
-  // Une pile en boucle a besoin d'assez de fiches pour paraître pleine :
-  // on répète la liste dans l'ordre jusqu'à en avoir au moins 8.
+  // La pile a un début et une fin : la zone de défilement fait (n - 1) crans.
+  // Glisser le doigt vers le bas (scrollTop qui diminue) fait avancer la pile,
+  // donc la première fiche correspond au bas de la zone (scrollTop maximal).
+  function pileEnd() {
+    return Math.max(pileCount - 1, 0) * PILE.STEP;
+  }
+  function pilePosition() {
+    return Math.max(0, Math.min(pileCount - 1, (pileEnd() - pileScrollEl.scrollTop) / PILE.STEP));
+  }
+  function setPilePosition(pos, smooth) {
+    const top = pileEnd() - pos * PILE.STEP;
+    if (smooth) pileScrollEl.scrollTo({ top, behavior: "smooth" });
+    else pileScrollEl.scrollTop = top;
+  }
+
   function buildPile(entries) {
     pileCount = entries.length;
-    let looped = entries;
-    if (entries.length >= 2) {
-      looped = [];
-      while (looped.length < 8) looped.push(...entries);
-    }
     pileCards.forEach(c => c.el.remove());
-    pileCards = looped.map(entry => {
+    pileCards = entries.map(entry => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "pile-card";
       el.innerHTML = entry.html;
       const c = { el, entry, d: 0, front: null };
       el.addEventListener("click", () => onPileTap(c));
-      pileBoxEl.insertBefore(el, pileTrackEl);
+      pileBoxEl.appendChild(el);
       return c;
     });
-    pileTrackEl.hidden = pileCount < 2;
-    pileSpacerEl.style.height = pileCount >= 2 ? `${PILE.SPACER}px` : "0px";
-    pileScrollEl.scrollTop = pileCount >= 2 ? PILE.MID : 0;
+    pileSpacerEl.style.height = `${pileEnd()}px`;
+    setPilePosition(Math.min(pilePositions[activeFamily] || 0, Math.max(pileCount - 1, 0)));
     layoutPile();
   }
 
@@ -5504,23 +5474,23 @@
     const y0 = boxH - frontH;
     // Sur les petits écrans, on resserre la pile pour garder 4 fiches visibles derrière.
     const L = Math.min(PILE.L_MAX, Math.max(400, (y0 - 12) / (1 - 1 / (1 + PILE.K * 4))));
-    const cont = n > 1 ? (PILE.MID - pileScrollEl.scrollTop) / PILE.STEP : 0;
-    // On ne montre jamais deux fois la même fiche : la profondeur visible s'arrête avant le doublon.
-    const fadeTo = pileCount >= 2 ? Math.min(PILE.FADE_TO, pileCount) : PILE.FADE_TO;
-    const fadeFrom = Math.min(PILE.FADE_FROM, fadeTo - 1.5);
+    const cont = pilePosition();
+    if (!pileEl.hidden) pilePositions[activeFamily] = cont;
     pileCards.forEach((c, i) => {
-      // d : 0 = devant, positif = au fond, négatif = en train de sortir par le bas.
-      const d = n > 1 ? ((i - cont + PILE.EXIT_RANGE) % n + n) % n - PILE.EXIT_RANGE : 0;
-      const scale = 1 / (1 + PILE.K * d);
+      // d : 0 = devant, positif = au fond, négatif = déjà passée (sortie par le bas).
+      const d = n > 1 ? i - cont : 0;
+      const scale = 1 / (1 + PILE.K * Math.max(d, -1.5));
       const y = y0 - L * (1 - scale) + (d < 0 ? PILE.EXIT_PUSH * d * d : 0);
-      const opacity = d <= fadeFrom ? 1 : Math.max(0, Math.min(1, 1 - (d - fadeFrom) / (fadeTo - fadeFrom)));
+      const opacity = d < -1.5 ? 0
+        : d <= PILE.FADE_FROM ? 1
+        : Math.max(0, 1 - (d - PILE.FADE_FROM) / (PILE.FADE_TO - PILE.FADE_FROM));
       const h = d >= 1 ? PILE.CARD_H : d <= 0 ? frontH : frontH - (frontH - PILE.CARD_H) * d;
       const front = d > -0.5 && d < 0.5;
       const tappable = d > -0.5 && opacity > 0.15;
       c.d = d;
       const s = c.el.style;
       s.height = `${h}px`;
-      s.transform = `translateY(${y}px) scale(${scale})`;
+      s.transform = `translateX(-50%) translateY(${y}px) scale(${scale})`;
       s.opacity = opacity;
       s.zIndex = Math.round(1000 - d * 10);
       s.pointerEvents = tappable ? "auto" : "none";
@@ -5532,12 +5502,6 @@
         c.el.setAttribute("aria-label", front ? c.entry.title : `Faire avancer : ${c.entry.title}`);
       }
     });
-    if (n > 1 && pileCount > 1) {
-      const pos = (((cont % n) + n) % n) % pileCount;
-      const thumbH = Math.max(PILE.TRACK_H / pileCount, 14);
-      pileThumbEl.style.height = `${thumbH}px`;
-      pileThumbEl.style.top = `${Math.min((pos / pileCount) * PILE.TRACK_H, PILE.TRACK_H - thumbH)}px`;
-    }
   }
 
   // Taper la fiche de devant l'ouvre ; taper une fiche du fond fait avancer la pile jusqu'à elle.
@@ -5561,17 +5525,15 @@
       pileSignature = signature;
       buildPile(entries);
     } else {
-      // Un élément masqué peut perdre sa position de défilement : on la remet au milieu.
-      if (pileCount >= 2 && Math.abs(pileScrollEl.scrollTop - PILE.MID) > PILE.SPACER / 4) pileScrollEl.scrollTop = PILE.MID;
+      // Un élément masqué perd sa position de défilement : on remet celle mémorisée.
+      setPilePosition(pilePositions[activeFamily] || 0);
       layoutPile();
     }
     // À la première ouverture, la pile avance d'une fiche toute seule pour montrer qu'on peut la faire défiler.
     if (!pileNudged && pileCount > 1) {
       pileNudged = true;
       setTimeout(() => {
-        if (!pileEl.hidden && pileScrollEl.scrollTop === PILE.MID) {
-          pileScrollEl.scrollTo({ top: PILE.MID - PILE.STEP, behavior: "smooth" });
-        }
+        if (!pileEl.hidden && pilePosition() === 0) setPilePosition(1, true);
       }, 800);
     }
   }
