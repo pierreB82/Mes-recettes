@@ -5012,6 +5012,7 @@
     let current = Math.max(0, Math.min(startStep, deck.length - 1));
     let scaleFactor = factor;
 
+    if (isTyping()) document.activeElement.blur();
     const overlay = document.createElement("div");
     overlay.className = "cook-overlay cook-carousel";
     overlay.setAttribute("role", "dialog");
@@ -5719,17 +5720,31 @@
     const el = document.activeElement;
     return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
   }
+  function screenHeightNow() {
+    const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
+    return window.innerWidth <= window.innerHeight ? long : short;
+  }
+  // Le clavier n'est « ouvert » que si la partie visible est nettement plus petite que l'écran : un champ qui garde
+  // le focus clavier fermé ne doit pas raccourcir la page (l'iPhone annonce alors une zone visible décalée de ~58 px).
+  function keyboardOpen() {
+    const vv = window.visualViewport;
+    if (!vv || !isTyping()) return false;
+    let full = window.innerHeight;
+    try {
+      if (navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches) full = Math.max(full, screenHeightNow());
+    } catch (e) {}
+    return full - (vv.height + vv.offsetTop) > 120;
+  }
   function syncAppHeight() {
     let h = 0, top = 0;
     try {
       const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-      if (isTyping() && window.visualViewport) {
+      if (keyboardOpen()) {
         // Clavier ouvert : la fiche se cale sur la partie réellement visible, pour que le champ reste à l'écran.
         h = Math.round(window.visualViewport.height);
         top = Math.round(window.visualViewport.offsetTop);
       } else if (standalone) {
-        const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
-        h = Math.max(window.innerWidth <= window.innerHeight ? long : short, window.innerHeight);
+        h = Math.max(screenHeightNow(), window.innerHeight);
       }
     } catch (e) {}
     const root = document.documentElement.style;
@@ -5767,7 +5782,7 @@
     ["resize", "scroll"].forEach(ev => window.visualViewport.addEventListener(ev, resyncViewport));
     let keepFieldTimer = 0;
     window.visualViewport.addEventListener("resize", () => {
-      if (!isTyping()) return;
+      if (!keyboardOpen()) return;
       clearTimeout(keepFieldTimer);
       keepFieldTimer = setTimeout(() => { if (isTyping()) document.activeElement.scrollIntoView({ block: "center", behavior: "smooth" }); }, 150);
     });
