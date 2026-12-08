@@ -67,12 +67,13 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 
 ## Mode cuisine (carrousel pas à pas)
 
-- Bouton "Mode cuisine" sur chaque recette (fonction `openCookMode`). Affiche un carrousel plein écran, une étape à la fois, construit à partir des `steps` existants de `RECIPES` (chaque étape d'une section devient une carte ; les sections avec seulement des `notes` sont regroupées sur une dernière carte "Notes"). Aucune nouvelle structure de données : rien à migrer, les 24 recettes existantes fonctionnent telles quelles.
-- Navigation : balayage tactile (Pointer Events), boutons "Précédent"/"Suivant", indicateur "Étape X sur N" et points de progression. Flèches gauche/droite au clavier.
-- Panneau "Ingrédients" déroulant en haut de l'écran, avec le sélecteur de portions (`SCALES`, partagé avec la vue normale) qui recalcule les quantités affichées dans ce panneau.
-- Minuteur : si une étape contient une durée détectée (moteur existant `extractDurations`), un gros bouton Démarrer/Pause/Réinitialiser apparaît sur la carte. Il pilote le même minuteur flottant que les puces de durée de la vue normale (`ACTIVE_TIMERS`), donc il continue de tourner en changeant de carte ou en fermant le mode cuisine.
-- Wake Lock (`navigator.wakeLock`) tant que le mode cuisine est ouvert, avec repli silencieux si l'API n'est pas disponible.
-- Les quantités écrites dans le texte des étapes suivent aussi le sélecteur de portions, si elles sont marquées avec des accolades (voir « Quantités dans le texte »).
+- Bouton "Mode cuisine" sur chaque recette (`openCookMode`). Plein écran, fond dégradé miel, une carte à la fois, construite à partir des données existantes de `RECIPES` (rien à migrer). Paquet de cartes : « Avant de commencer » (matériel = notes dont le titre contient matériel/ustensile/équipement, pastille « À prévoir la veille », « Pour N »), les étapes (une carte par `steps`), les autres notes, puis « Bon appétit ! » (favori, « Ajouter une note »).
+- En-tête : compteur « Étape N sur M » + ✕ (44 px) ; fine barre de progression dessous (plus de points). Barre du bas : ‹ précédent, « Ingrédients », Suivant (Commencer / Terminer). Balayage tactile, flèches du clavier, léger glissement entre les cartes.
+- Texte de l'étape : taille selon la longueur (`data-size` xl/l/m/s) ; quantités, températures, durées et vitesses surlignées (`cookHighlight`, `.cook-key`).
+- « Ingrédients » ouvre une feuille en bas (fermer : fond, ✕, poignée glissée, Échap) : sélecteur de portions (`SCALES`, partagé avec la fiche), « Pour cette étape » (ingrédients retrouvés dans le texte par `ingredientsForStep`, approximatif) puis tous les ingrédients.
+- Minuteur : une carte par durée détectée (`extractDurations`), bouton pleine largeur ; pilote le même minuteur flottant (`ACTIVE_TIMERS`) que les puces de la fiche, qui reste visible sous l'en-tête pendant la cuisine (`body.cook-open`).
+- Wake Lock tant que le mode est ouvert. Reprise : voir « Fichiers, installation et reprise » (index de carte mémorisé).
+- Les quantités écrites dans le texte suivent le sélecteur de portions si elles sont marquées avec des accolades.
 
 ## Notes
 

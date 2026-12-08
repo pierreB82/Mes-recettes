@@ -1248,12 +1248,11 @@
     position: sticky;
     top: 0;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     background: transparent;
-    border-bottom: 1px solid var(--line);
-    padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 1rem;
+    padding: calc(0.6rem + var(--safe-top)) 1.25rem 0.6rem;
   }
   .cook-header h2 {
     margin: 0;
@@ -1263,8 +1262,8 @@
   }
   .cook-close {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: var(--paper-raised);
@@ -1293,36 +1292,62 @@
   .cook-carousel .cook-header {
     position: static;
   }
-  .cook-ing-toggle {
-    flex-shrink: 0;
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--ink);
-    background: var(--paper-raised);
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 0.5rem 0.8rem;
-    cursor: pointer;
-  }
   .cook-progress {
     flex: 1 1 auto;
-    text-align: center;
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 1.05rem;
+    font-weight: 800;
     color: var(--ink);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
-  .cook-ing-drawer {
-    flex-shrink: 0;
-    max-height: 60vh;
+  .cook-bar { height: 5px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .cook-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 0 3px 3px 0; transition: width 0.25s ease; }
+  .cook-ing-toggle.has-step::after { content: " •"; color: var(--accent); }
+  .cook-backdrop { position: absolute; inset: 0; z-index: 5; background: rgba(23, 18, 13, 0.45); }
+  .cook-backdrop[hidden], .cook-sheet[hidden] { display: none; }
+  .cook-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    max-height: 78%;
     overflow-y: auto;
-    border-bottom: 1px solid var(--line);
-    padding: 1rem 1.25rem;
+    padding: 0.5rem 1.25rem calc(1.5rem + var(--safe-bottom));
     background: var(--paper-raised);
+    border-radius: 24px 24px 0 0;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+    animation: cookSheetUp 0.22s ease-out;
   }
-  .cook-ing-drawer[hidden] { display: none; }
-  .cook-ing-drawer .intro { margin-top: 0; }
+  .cook-sheet-grab { width: 44px; height: 5px; margin: 0.2rem auto 0.7rem; border-radius: 3px; background: var(--line); padding: 10px 0; background-clip: content-box; cursor: pointer; }
+  .cook-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .cook-sheet-head h2 { margin: 0; font-size: 1.3rem; line-height: 1.1; }
+  .cook-sheet-sub { margin: 1.1rem 0 0.2rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .cook-ing-step-list li { font-weight: 700; }
+  @keyframes cookSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .cook-card.slide-next { animation: cookSlideNext 0.18s ease-out; }
+  .cook-card.slide-prev { animation: cookSlidePrev 0.18s ease-out; }
+  @keyframes cookSlideNext { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes cookSlidePrev { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cook-card.slide-next, .cook-card.slide-prev, .cook-sheet { animation: none; }
+    .cook-bar i { transition: none; }
+  }
+  .cook-key { background: color-mix(in srgb, var(--accent-yellow) 55%, transparent); color: inherit; border-radius: 6px; padding: 0 0.2em; white-space: nowrap; }
+  .cook-card-text[data-size="xl"] { font-size: 1.85rem; }
+  .cook-card-text[data-size="l"] { font-size: 1.55rem; }
+  .cook-card-text[data-size="m"] { font-size: 1.32rem; line-height: 1.45; }
+  .cook-card-text[data-size="s"] { font-size: 1.14rem; line-height: 1.45; }
+  .cook-prep-title { margin: 0 0 0.6rem; font-size: 1.7rem; line-height: 1.05; }
+  .cook-prep-line { margin: 0 0 0.4rem; font-weight: 700; font-size: 1.05rem; }
+  .cook-prep-veille { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0 1.2rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface-beige); font-weight: 700; font-size: 0.9rem; }
+  .cook-prep-veille svg { width: 14px; height: 14px; }
+  .cook-prep-hint { margin: 1.5rem 0 0; font-size: 0.92rem; color: var(--ink-soft); }
+  .cook-done { text-align: center; padding-top: 12vh; }
+  .cook-done-title { margin: 0; font-size: 3rem; line-height: 1; color: var(--lettrage); }
+  .cook-done-sub { margin: 0.8rem 0 2rem; color: var(--ink-soft); font-size: 1.05rem; }
+  .cook-done-actions { display: flex; flex-direction: column; gap: 0.7rem; }
   .cook-stage {
     flex: 1 1 auto;
     overflow-y: auto;
@@ -1354,10 +1379,10 @@
   .cook-card-notes-group ul { margin: 0; padding: 0; list-style: none; }
   .cook-card-notes-group li { font-size: 1.05rem; line-height: 1.5; padding: 0.3rem 0; color: var(--ink-soft); }
   .cook-timer-widget {
-    margin-top: 2rem;
-    padding: 1.25rem;
+    margin-top: 1.75rem;
+    padding: 1.1rem;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--paper-raised);
     text-align: center;
   }
@@ -1367,15 +1392,19 @@
     font-variant-numeric: tabular-nums;
     margin-bottom: 0.8rem;
   }
+  .cook-timer-label { margin: -0.4rem 0 0.9rem; font-size: 0.85rem; color: var(--ink-soft); }
+  .cook-timer-widget + .cook-timer-widget { margin-top: 1rem; }
   .cook-timer-widget.running .cook-timer-display { color: var(--accent); }
   .cook-timer-widget.done .cook-timer-display { color: var(--accent); animation: timerPulse 1s ease-in-out infinite; }
   .cook-timer-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
   .cook-timer-btn {
     font-family: inherit;
-    font-size: 0.95rem;
+    flex: 1 1 auto;
+    min-height: 52px;
+    font-size: 1.05rem;
     font-weight: 700;
     padding: 0.7rem 1.2rem;
-    border-radius: 9px;
+    border-radius: 12px;
     border: 1px solid var(--accent);
     background: var(--accent);
     color: var(--accent-ink);
@@ -1391,7 +1420,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom));
+    padding: 0.8rem 1.25rem calc(0.8rem + var(--safe-bottom));
     border-top: 1px solid var(--line);
     background: transparent;
   }
@@ -1400,30 +1429,19 @@
     font-family: inherit;
     font-size: 1.05rem;
     font-weight: 700;
-    padding: 1rem;
-    border-radius: 10px;
+    padding: 1rem 0.5rem;
+    border-radius: 14px;
     border: 1px solid var(--line);
     background: var(--paper-raised);
     color: var(--ink);
     cursor: pointer;
+    min-height: 56px;
   }
+  .cook-nav-prev { flex: 0 0 60px; font-size: 1.8rem; line-height: 1; padding: 0; }
+  .cook-nav-btn.cook-ing-toggle { flex: 1 1 0; font-size: 0.95rem; }
+  .cook-nav-btn.primary { flex: 1.2 1 0; }
   .cook-nav-btn:disabled { opacity: 0.35; cursor: default; }
   .cook-nav-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .cook-dots {
-    flex-shrink: 0;
-    display: flex;
-    gap: 0.35rem;
-    max-width: 120px;
-    overflow-x: auto;
-  }
-  .cook-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--line);
-    flex-shrink: 0;
-  }
-  .cook-dot.active { background: var(--accent); width: 18px; border-radius: 4px; }
   @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1636,6 +1654,7 @@
     gap: 0.5rem;
     max-width: min(320px, calc(100vw - 2rem));
   }
+  body.cook-open .timer-panel { top: calc(var(--safe-top) + 3.6rem); bottom: auto; right: 1rem; }
   .timer-item {
     display: flex;
     align-items: center;
@@ -4924,11 +4943,12 @@
       </div>`).join("");
   }
 
-  function cookTimerWidgetHTML(recipeId, sectionIdx, stepIdx, duration) {
-    const key = `${recipeId}::${sectionIdx}::${stepIdx}`;
+  function cookTimerWidgetHTML(recipeId, sectionIdx, stepIdx, duration, i = 0) {
+    const key = `${recipeId}::${sectionIdx}::${stepIdx}::${i}`;
     return `
       <div class="cook-timer-widget" data-timer-key="${key}" data-timer-seconds="${duration.seconds}" data-timer-label="${duration.label}">
         <div class="cook-timer-display">${formatTimerTime(duration.seconds)}</div>
+        <div class="cook-timer-label">${duration.label}</div>
         <div class="cook-timer-actions">
           <button type="button" class="cook-timer-btn" data-timer-action="start">Démarrer le minuteur</button>
           <button type="button" class="cook-timer-btn" data-timer-action="pause" hidden>Pause</button>
@@ -4945,7 +4965,7 @@
       return c && Date.now() - c.t < 24 * 3600 * 1000 ? c : null;
     } catch (e) { return null; }
   }
-  function saveCook(id, step, total) { try { localStorage.setItem(COOK_KEY, JSON.stringify({ id, step, total, t: Date.now() })); } catch (e) {} }
+  function saveCook(id, step, total, label = "") { try { localStorage.setItem(COOK_KEY, JSON.stringify({ id, step, total, label, t: Date.now() })); } catch (e) {} }
   function clearCook() { try { localStorage.removeItem(COOK_KEY); } catch (e) {} }
   function updateResume() {
     const chip = document.getElementById("resume-chip");
@@ -4953,28 +4973,68 @@
     const c = loadCook();
     const r = c && RECIPES.find(x => x.id === c.id);
     chip.hidden = !(r && c.step > 0);
-    if (!chip.hidden) chip.querySelector("span").textContent = `Reprendre l'étape ${Math.min(c.step + 1, c.total)}/${c.total} · ${r.title}`;
+    if (!chip.hidden) chip.querySelector("span").textContent = `Reprendre${c.label ? ` l'étape ${c.label}` : ""} · ${r.title}`;
+  }
+
+  // Mots-clés à mettre en valeur dans le texte d'une étape : quantités, températures, durées, vitesses.
+  const COOK_KEY_RE = /(\d+(?:[.,]\d+)?(?:[\s ]?(?:à|–|-|et)[\s ]?\d+(?:[.,]\d+)?)?[\s ]?(?:°C|°F|°|kg|mg|g|ml|cl|dl|l|min(?:ute)?s?|h|heures?|secondes?|s|%|cm|mm|tours?)(?![\p{L}'’])|vitesse[\s ]\d+)/giu;
+  function cookHighlight(html) {
+    return html.includes("<") ? html : html.replace(COOK_KEY_RE, '<mark class="cook-key">$1</mark>');
+  }
+  // Ingrédients dont le nom apparaît dans le texte de l'étape (repérage approximatif, mot entier ou début de mot).
+  function ingredientsForStep(r, text) {
+    const t = normalize(stripQ(text));
+    const found = [];
+    r.sections.forEach(s => (s.ingredients || []).forEach(ing => {
+      const word = normalize(String(ing[0])).split(/[^a-z0-9]+/).filter(Boolean)[0];
+      if (!word || word.length < 3) return;
+      const stem = word.replace(/[sx]$/, "");
+      const re = stem.length <= 4 ? new RegExp(`(^|[^a-z])${stem}[sx]?([^a-z]|$)`) : new RegExp(`(^|[^a-z])${stem}`);
+      if (re.test(t) && !found.includes(ing)) found.push(ing);
+    }));
+    return found;
   }
 
   function openCookMode(r, factor = 1, startStep = 0) {
     const { cards, notesGroups } = buildCookCards(r);
-    const hasNotes = notesGroups.length > 0;
+    const prepRe = /mat[ée]riel|ustensile|[ée]quipement/i;
+    const prepGroups = notesGroups.filter(g => prepRe.test(g.heading));
+    const otherNotes = notesGroups.filter(g => !prepRe.test(g.heading));
+    const veille = needsDayBefore(r);
+    const portions = PORTIONS[r.id];
     const totalSteps = cards.length;
-    const totalCards = totalSteps + (hasNotes ? 1 : 0);
-    let current = Math.max(0, Math.min(startStep, totalCards - 1));
+    // Le « paquet » de cartes : avant de commencer, les étapes, les notes, puis la fin.
+    const deck = [];
+    if (prepGroups.length || veille || portions) deck.push({ type: "prep" });
+    cards.forEach((c, i) => deck.push({ type: "step", c, n: i + 1 }));
+    if (otherNotes.length) deck.push({ type: "notes" });
+    deck.push({ type: "done" });
+    let current = Math.max(0, Math.min(startStep, deck.length - 1));
     let scaleFactor = factor;
 
     const overlay = document.createElement("div");
     overlay.className = "cook-overlay cook-carousel";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", `Mode cuisine : ${r.title}`);
     overlay.innerHTML = `
       <div class="cook-header">
-        <button class="cook-ing-toggle" type="button">Ingrédients</button>
-        <div class="cook-progress"></div>
+        <div class="cook-progress" aria-live="polite"></div>
         <button class="cook-close" type="button" aria-label="Fermer le mode cuisine">✕</button>
       </div>
-      <div class="cook-ing-drawer" hidden>
-        <h2 class="display" style="margin:0 0 0.5rem;font-size:1.2rem;">${r.title}</h2>
-        ${r.intro ? `<p class="intro cook-intro">${qText(r.intro, scaleFactor)}</p>` : ""}
+      <div class="cook-bar" aria-hidden="true"><i></i></div>
+      <div class="cook-stage"></div>
+      <div class="cook-nav">
+        <button class="cook-nav-btn cook-nav-prev" type="button" data-nav="prev" aria-label="Étape précédente">‹</button>
+        <button class="cook-nav-btn cook-ing-toggle" type="button" aria-expanded="false">Ingrédients</button>
+        <button class="cook-nav-btn primary cook-nav-next" type="button" data-nav="next">Suivant</button>
+      </div>
+      <div class="cook-backdrop" hidden></div>
+      <div class="cook-sheet" role="dialog" aria-label="Ingrédients" hidden>
+        <div class="cook-sheet-grab" aria-hidden="true"></div>
+        <div class="cook-sheet-head">
+          <h2 class="display">${r.title}</h2>
+          <button class="cook-close cook-sheet-close" type="button" aria-label="Fermer les ingrédients">✕</button>
+        </div>
         <div class="scale-row">
           <span class="scale-label">Portions</span>
           <div class="scale-control">
@@ -4983,88 +5043,141 @@
             <button type="button" class="scale-btn" data-cook-scale="up" aria-label="Augmenter les quantités">+</button>
           </div>
         </div>
+        <div class="cook-ing-step"></div>
+        <h3 class="cook-sheet-sub">Tous les ingrédients</h3>
         <div class="cook-ing-list"></div>
-      </div>
-      <div class="cook-stage"></div>
-      <div class="cook-nav">
-        <button class="cook-nav-btn" type="button" data-nav="prev">Précédent</button>
-        <div class="cook-dots"></div>
-        <button class="cook-nav-btn primary" type="button" data-nav="next">Suivant</button>
       </div>`;
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
+    document.body.classList.add("cook-open");
 
     const stageEl = overlay.querySelector(".cook-stage");
     const progressEl = overlay.querySelector(".cook-progress");
-    const dotsEl = overlay.querySelector(".cook-dots");
+    const barEl = overlay.querySelector(".cook-bar i");
     const prevBtn = overlay.querySelector('[data-nav="prev"]');
     const nextBtn = overlay.querySelector('[data-nav="next"]');
-    const ingDrawer = overlay.querySelector(".cook-ing-drawer");
+    const sheetEl = overlay.querySelector(".cook-sheet");
+    const backdropEl = overlay.querySelector(".cook-backdrop");
     const ingListEl = overlay.querySelector(".cook-ing-list");
+    const ingStepEl = overlay.querySelector(".cook-ing-step");
     const ingToggleBtn = overlay.querySelector(".cook-ing-toggle");
 
     function renderIngredients() {
       ingListEl.innerHTML = cookIngredientsHTML(r, scaleFactor);
+      renderStepIngredients();
     }
-    renderIngredients();
-
-    function renderDots() {
-      let html = cards.map((_, i) => `<span class="cook-dot${i === current ? " active" : ""}"></span>`).join("");
-      if (hasNotes) html += `<span class="cook-dot${current === totalSteps ? " active" : ""}"></span>`;
-      dotsEl.innerHTML = html;
+    function renderStepIngredients() {
+      const item = deck[current];
+      const list = item.type === "step" ? ingredientsForStep(r, item.c.text) : [];
+      ingStepEl.innerHTML = list.length
+        ? `<h3 class="cook-sheet-sub">Pour cette étape</h3><ul class="ing-list cook-ing-step-list">${list.map(ing => ingredientRow(ing, scaleFactor, false)).join("")}</ul>`
+        : "";
+      ingToggleBtn.classList.toggle("has-step", list.length > 0);
+    }
+    function setSheet(open) {
+      sheetEl.hidden = !open;
+      backdropEl.hidden = !open;
+      ingToggleBtn.setAttribute("aria-expanded", String(open));
+      if (open) sheetEl.scrollTop = 0;
     }
 
-    function renderCard() {
-      if (current < totalSteps) {
-        const c = cards[current];
+    function sizeClass(len) {
+      return len <= 70 ? "xl" : len <= 140 ? "l" : len <= 230 ? "m" : "s";
+    }
+
+    function cardHTMLFor(item) {
+      if (item.type === "step") {
+        const c = item.c;
         const durations = extractDurations(stripQ(c.text));
-        const widget = durations.length ? cookTimerWidgetHTML(r.id, c.sectionIdx, c.stepIdx, durations[0]) : "";
-        stageEl.innerHTML = `
+        const widgets = durations.map((d, i) => cookTimerWidgetHTML(r.id, c.sectionIdx, c.stepIdx, d, i)).join("");
+        return `
           <div class="cook-card">
             ${c.heading ? `<p class="cook-card-eyebrow">${qText(c.heading, scaleFactor)}</p>` : ""}
-            <p class="cook-card-text">${qText(c.text, scaleFactor)}</p>
-            ${widget}
+            <p class="cook-card-text" data-size="${sizeClass(stripQ(c.text).length)}">${cookHighlight(qText(c.text, scaleFactor))}</p>
+            ${widgets}
           </div>`;
-        syncCookTimerWidgets();
-        progressEl.textContent = `Étape ${current + 1} sur ${totalSteps}`;
-      } else {
-        stageEl.innerHTML = `
+      }
+      if (item.type === "prep") {
+        return `
+          <div class="cook-card cook-prep">
+            <p class="cook-card-eyebrow">Avant de commencer</p>
+            <h2 class="display cook-prep-title">${r.title}</h2>
+            ${portions ? `<p class="cook-prep-line">Pour ${escapeHtml(portions)}</p>` : ""}
+            ${veille ? `<p class="cook-prep-veille">${ICON_MOON}À prévoir la veille</p>` : ""}
+            ${prepGroups.map(g => `
+              <div class="cook-card-notes-group">
+                <h4>${qText(g.heading || "Matériel", scaleFactor)}</h4>
+                <ul>${g.notes.map(n => `<li>${qText(n, scaleFactor)}</li>`).join("")}</ul>
+              </div>`).join("")}
+            <p class="cook-prep-hint">Les quantités sont dans « Ingrédients », en bas.</p>
+          </div>`;
+      }
+      if (item.type === "notes") {
+        return `
           <div class="cook-card">
             <p class="cook-card-eyebrow">Notes</p>
-            ${notesGroups.map(g => `
+            ${otherNotes.map(g => `
               <div class="cook-card-notes-group">
                 ${g.heading ? `<h4>${qText(g.heading, scaleFactor)}</h4>` : ""}
                 <ul>${g.notes.map(n => `<li>${qText(n, scaleFactor)}</li>`).join("")}</ul>
               </div>`).join("")}
           </div>`;
-        progressEl.textContent = "Notes";
       }
+      const fav = FAVORITES.has(r.id);
+      return `
+        <div class="cook-card cook-done">
+          <p class="display cook-done-title">Bon appétit !</p>
+          <p class="cook-done-sub">${r.title} — ${totalSteps} étape${totalSteps > 1 ? "s" : ""} terminée${totalSteps > 1 ? "s" : ""}.</p>
+          <div class="cook-done-actions">
+            <button type="button" class="cook-timer-btn" data-done="fav">${fav ? "★ Dans tes favoris" : "☆ Ajouter aux favoris"}</button>
+            <button type="button" class="cook-timer-btn cook-timer-btn-ghost" data-done="note">Ajouter une note</button>
+          </div>
+        </div>`;
+    }
+
+    function renderCard(dir = 0) {
+      const item = deck[current];
+      stageEl.innerHTML = cardHTMLFor(item);
+      const card = stageEl.firstElementChild;
+      if (dir) card.classList.add(dir > 0 ? "slide-next" : "slide-prev");
+      if (item.type === "step") syncCookTimerWidgets();
+      progressEl.textContent = item.type === "step" ? `Étape ${item.n} sur ${totalSteps}`
+        : item.type === "prep" ? "Avant de commencer"
+        : item.type === "notes" ? "Notes" : "Terminé";
+      barEl.style.width = `${deck.length > 1 ? (current / (deck.length - 1)) * 100 : 100}%`;
       prevBtn.disabled = current === 0;
-      nextBtn.textContent = current === totalCards - 1 ? "Terminer" : "Suivant";
-      renderDots();
+      nextBtn.textContent = current === deck.length - 1 ? "Terminer" : item.type === "prep" ? "Commencer" : "Suivant";
+      renderStepIngredients();
       stageEl.scrollTop = 0;
-      saveCook(r.id, current, totalSteps);
+      if (item.type === "done") clearCook();
+      else if (current > 0) saveCook(r.id, current, deck.length, item.type === "step" ? `${item.n}/${totalSteps}` : "");
     }
 
     function goNext() {
-      if (current >= totalCards - 1) { clearCook(); close(); return; }
+      if (current >= deck.length - 1) { close(); return; }
       current++;
-      renderCard();
+      renderCard(1);
     }
     function goPrev() {
       if (current === 0) return;
       current--;
-      renderCard();
+      renderCard(-1);
     }
 
+    renderIngredients();
     renderCard();
 
     nextBtn.addEventListener("click", goNext);
     prevBtn.addEventListener("click", goPrev);
-
-    ingToggleBtn.addEventListener("click", () => {
-      ingDrawer.hidden = !ingDrawer.hidden;
-    });
+    ingToggleBtn.addEventListener("click", () => setSheet(sheetEl.hidden));
+    backdropEl.addEventListener("click", () => setSheet(false));
+    overlay.querySelector(".cook-sheet-close").addEventListener("click", () => setSheet(false));
+    // Glisser la poignée vers le bas ferme la feuille d'ingrédients.
+    let grabY = null;
+    const grab = overlay.querySelector(".cook-sheet-grab");
+    grab.addEventListener("pointerdown", (e) => { grabY = e.clientY; });
+    grab.addEventListener("pointerup", (e) => { if (grabY !== null && e.clientY - grabY > 30) setSheet(false); grabY = null; });
+    grab.addEventListener("click", () => setSheet(false));
 
     overlay.querySelectorAll("[data-cook-scale]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -5072,15 +5185,30 @@
         idx = btn.dataset.cookScale === "up" ? Math.min(idx + 1, SCALE_STEPS.length - 1) : Math.max(idx - 1, 0);
         SCALES.set(r.id, idx);
         scaleFactor = SCALE_STEPS[idx];
-        ingDrawer.querySelector(".scale-value").textContent = formatScaleFactor(scaleFactor);
+        sheetEl.querySelector(".scale-value").textContent = formatScaleFactor(scaleFactor);
         renderIngredients();
-        const introEl = ingDrawer.querySelector(".cook-intro");
-        if (introEl) introEl.innerHTML = qText(r.intro, scaleFactor);
         renderCard();
       });
     });
 
     overlay.addEventListener("click", (e) => {
+      const done = e.target.closest("[data-done]");
+      if (done) {
+        if (done.dataset.done === "fav") {
+          if (FAVORITES.has(r.id)) FAVORITES.delete(r.id); else FAVORITES.add(r.id);
+          saveFavorites();
+          render();
+          renderCard();
+        } else {
+          close();
+          openRecipeSheet(r.id);
+          setTimeout(() => {
+            const note = document.querySelector("#recipe-sheet-grid .note-input");
+            if (note) { note.scrollIntoView({ block: "center" }); note.focus(); }
+          }, 150);
+        }
+        return;
+      }
       const btn = e.target.closest("[data-timer-action]");
       if (!btn) return;
       const widget = btn.closest(".cook-timer-widget");
@@ -5135,18 +5263,19 @@
       if (wakeLock) wakeLock.release().catch(() => {});
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.body.style.overflow = "";
+      document.body.classList.remove("cook-open");
       overlay.remove();
       document.removeEventListener("keydown", onKey);
       updateResume();
       resyncSoon();
     }
     function onKey(e) {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") { if (!sheetEl.hidden) setSheet(false); else close(); }
       else if (e.key === "ArrowRight") goNext();
       else if (e.key === "ArrowLeft") goPrev();
     }
     document.addEventListener("keydown", onKey);
-    overlay.querySelector(".cook-close").addEventListener("click", close);
+    overlay.querySelector(".cook-header .cook-close").addEventListener("click", close);
   }
 
   function cardHTML(r) {
