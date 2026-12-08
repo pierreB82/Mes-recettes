@@ -5547,7 +5547,9 @@
     let fontIdx = loadCookFont();
     const applyFont = () => overlay.style.setProperty("--cook-scale", String(1 + fontIdx * 0.12));
     applyFont();
-    overlay.querySelectorAll("[data-font]").forEach(btn => btn.addEventListener("click", () => {
+    overlay.querySelector(".cook-header").addEventListener("pointerup", (e) => e.stopPropagation());
+    overlay.querySelectorAll("[data-font]").forEach(btn => btn.addEventListener("click", (e) => {
+      e.stopPropagation();
       fontIdx = Math.max(-2, Math.min(3, fontIdx + Number(btn.dataset.font)));
       try { localStorage.setItem(COOK_FONT_KEY, String(fontIdx)); } catch (e) {}
       applyFont();
@@ -5745,10 +5747,11 @@
       updateCookTimerWidget(widget);
     });
 
-    let pointerStartX = null, pointerStartY = null, pointerActive = false;
+    let pointerStartX = null, pointerStartY = null, pointerActive = false, pointerStartT = 0;
     stageEl.addEventListener("pointerdown", (e) => {
       pointerStartX = e.clientX;
       pointerStartY = e.clientY;
+      pointerStartT = Date.now();
       pointerActive = true;
     });
     stageEl.addEventListener("pointerup", (e) => {
@@ -5758,11 +5761,11 @@
       const dy = e.clientY - pointerStartY;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         if (dx < 0) goNext(); else goPrev();
-      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && !e.target.closest("button, input, label, a, textarea, .cook-timer-widget")) {
-        // Un appui sur le bord de l'écran avance ou recule : pratique les mains pleines.
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - pointerStartT < 350 && !e.target.closest("button, input, label, a, textarea, .cook-timer-widget")) {
+        // Un appui franc sur la bande tout au bord de l'écran avance ou recule : pratique les mains pleines.
         const x = e.clientX / window.innerWidth;
-        if (x > 0.7 && current < deck.length - 1) goNext();
-        else if (x < 0.3) goPrev();
+        if (x > 0.8 && current < deck.length - 1) goNext();
+        else if (x < 0.2) goPrev();
       }
     });
     stageEl.addEventListener("pointercancel", () => { pointerActive = false; });

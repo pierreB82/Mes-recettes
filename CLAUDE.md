@@ -75,7 +75,7 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Texte de l'étape : taille selon la longueur (`data-size` xl/l/m/s) ; quantités, températures, durées et vitesses surlignées (`cookHighlight`, `.cook-key`).
 - « Ingrédients » ouvre une feuille en bas (fermer : fond, ✕, poignée glissée, Échap) : sélecteur de portions (`SCALES`, partagé avec la fiche), « Pour cette étape » (ingrédients retrouvés dans le texte par `ingredientsForStep`, approximatif) puis tous les ingrédients.
 - Minuteur : une carte par durée détectée (`extractDurations`), bouton pleine largeur ; pilote le même minuteur flottant (`ACTIVE_TIMERS`) que les puces de la fiche, qui reste visible sous l'en-tête pendant la cuisine (`body.cook-open`).
-- Dans la feuille « Ingrédients », chaque ingrédient se coche (`COOK_CHECKS`, gardé jusqu'à la fin de la recette). Boutons A− / A+ dans l'en-tête (taille du texte, `--cook-scale`, clé `marmotton-cook-font`). Un appui sur le bord droit ou gauche de l'écran avance ou recule.
+- Dans la feuille « Ingrédients », chaque ingrédient se coche (`COOK_CHECKS`, gardé jusqu'à la fin de la recette). Boutons A− / A+ dans l'en-tête (taille du texte, `--cook-scale`, clé `marmotton-cook-font`). Un appui franc (< 350 ms, sans glisser) sur la bande tout au bord de l'écran (20 % de chaque côté) avance ou recule ; l'en-tête, les boutons et les cases ne déclenchent jamais cela.
 - Wake Lock tant que le mode est ouvert. Reprise : voir « Fichiers, installation et reprise » (index de carte mémorisé).
 - Les quantités écrites dans le texte suivent le sélecteur de portions si elles sont marquées avec des accolades.
 
