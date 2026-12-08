@@ -5788,27 +5788,38 @@
     });
   }
 
-  // Diagnostic : appui long sur « MARMOTTON » affiche les dimensions vues par le téléphone.
-  (function () {
-    const mark = document.querySelector(".wordmark");
-    let timer = 0;
-    mark.addEventListener("pointerdown", () => {
-      timer = setTimeout(() => {
-        const probe = document.createElement("div");
-        probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100%;visibility:hidden";
-        document.body.appendChild(probe);
-        const fixedH = probe.getBoundingClientRect().height;
-        probe.remove();
-        const vv = window.visualViewport;
-        const box = document.createElement("pre");
-        box.style.cssText = "position:fixed;z-index:999;left:8px;right:8px;top:90px;margin:0;padding:10px;background:#fff;color:#000;font:12px/1.4 monospace;border:2px solid #000;white-space:pre-wrap";
-        box.textContent = [`inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`, `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "?"}`, `fixed 100% = ${fixedH}`, `scrollY ${Math.round(scrollY)}`, `wrap ${(() => { const w = document.querySelector("body > .wrap").getBoundingClientRect(); return Math.round(w.top) + "→" + Math.round(w.bottom); })()}`, `pile ${(() => { const w = pileScrollEl.getBoundingClientRect(); return Math.round(w.top) + "→" + Math.round(w.bottom); })()}`, `app-h ${document.documentElement.style.getPropertyValue("--app-h")}`, `standalone ${navigator.standalone}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
-        box.addEventListener("click", () => box.remove());
-        document.body.appendChild(box);
-      }, 700);
-    });
-    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => mark.addEventListener(ev, () => clearTimeout(timer)));
-  })();
+  // Diagnostic : appui long sur « MARMOTTON » (accueil) ou sur le compteur d'étape (mode cuisine)
+  // affiche les dimensions vues par le téléphone et la version de l'appli.
+  const APP_VERSION = "2026-12-08-c";
+  function showDiagnostic() {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:1px;bottom:0;visibility:hidden";
+    document.body.appendChild(probe);
+    const pr = probe.getBoundingClientRect();
+    probe.remove();
+    const vv = window.visualViewport;
+    const rect = (el) => { if (!el) return "-"; const w = el.getBoundingClientRect(); return Math.round(w.top) + "→" + Math.round(w.bottom); };
+    document.querySelectorAll(".diag-box").forEach(e => e.remove());
+    const box = document.createElement("pre");
+    box.className = "diag-box";
+    box.style.cssText = "position:fixed;z-index:999;left:8px;right:8px;top:90px;margin:0;padding:10px;background:#fff;color:#000;font:12px/1.4 monospace;border:2px solid #000;white-space:pre-wrap";
+    box.textContent = [`version ${APP_VERSION}`, `inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`,
+      `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) + " top " + Math.round(vv.offsetTop) : "?"}`,
+      `fixed top/bottom 0 = ${Math.round(pr.top)}→${Math.round(pr.bottom)}`, `scrollY ${Math.round(scrollY)}`,
+      `app-h ${document.documentElement.style.getPropertyValue("--app-h")} top ${document.documentElement.style.getPropertyValue("--app-top")}`,
+      `standalone ${navigator.standalone}`, `focus ${document.activeElement && document.activeElement.tagName}`,
+      `wrap ${rect(document.querySelector("body > .wrap"))}`, `cook ${rect(document.querySelector(".cook-overlay"))}`,
+      `cook-nav ${rect(document.querySelector(".cook-nav"))}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
+    box.addEventListener("click", () => box.remove());
+    document.body.appendChild(box);
+  }
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest && e.target.closest(".wordmark, .cook-progress");
+    if (!target) return;
+    const timer = setTimeout(showDiagnostic, 700);
+    const cancel = () => { clearTimeout(timer); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => target.removeEventListener(ev, cancel)); };
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => target.addEventListener(ev, cancel));
+  });
 
   const pileEl = document.getElementById("pile");
   const pileScrollEl = document.getElementById("pile-scroll");
