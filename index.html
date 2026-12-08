@@ -958,6 +958,18 @@
   .card[data-open="true"] .panel-toolbar .cook-btn { order: 1; }
   .card[data-open="true"] .panel-toolbar .shop-add-btn { order: 2; }
   .card[data-open="true"] .panel-toolbar .share-btn,
+  .card[data-open="true"] .panel-toolbar .menu-btn { flex: 1 1 40%; justify-content: center; order: 3; }
+  .card[data-open="true"] .panel-toolbar .menu-btn { color: var(--support); }
+  .card[data-open="true"] .panel-toolbar .menu-btn[aria-pressed="true"] { background: var(--support-bg); }
+  .menu-section { margin-bottom: 1.4rem; }
+  .menu-list { list-style: none; margin: 0 0 0.6rem; padding: 0; }
+  .menu-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px dotted var(--line); }
+  .menu-name { flex: 1; font-weight: 700; }
+  .menu-scale { display: inline-flex; align-items: center; gap: 0.4rem; font-variant-numeric: tabular-nums; }
+  .menu-scale button, .menu-remove { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); cursor: pointer; font: inherit; }
+  .menu-empty { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.92rem; }
+  .menu-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .menu-generate { color: var(--support); border-color: var(--support); font-weight: 700; }
   .card[data-open="true"] .panel-toolbar .edit-recipe-btn {
     flex: 1 1 100%;
     justify-content: center;
@@ -1315,6 +1327,12 @@
     color: var(--ink);
     letter-spacing: 0.01em;
   }
+  .cook-font { display: flex; gap: 0.4rem; }
+  .cook-font button { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+  .cook-ing-row label { display: flex; align-items: center; gap: 0.7rem; width: 100%; cursor: pointer; }
+  .cook-ing-row input { width: 22px; height: 22px; flex: none; accent-color: var(--support); }
+  .cook-ing-row .cook-ing-name { flex: 1; }
+  .cook-ing-row.is-checked .cook-ing-name, .cook-ing-row.is-checked .qty { text-decoration: line-through; opacity: 0.55; }
   .cook-bar { height: 5px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
   .cook-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 0 3px 3px 0; transition: width 0.25s ease; }
   .cook-ing-toggle.has-step::after { content: " •"; color: var(--accent); }
@@ -1351,10 +1369,10 @@
     .cook-bar i { transition: none; }
   }
   .cook-key { background: color-mix(in srgb, var(--accent-yellow) 55%, transparent); color: inherit; border-radius: 6px; padding: 0 0.2em; white-space: nowrap; }
-  .cook-card-text[data-size="xl"] { font-size: 1.85rem; }
-  .cook-card-text[data-size="l"] { font-size: 1.55rem; }
-  .cook-card-text[data-size="m"] { font-size: 1.32rem; line-height: 1.45; }
-  .cook-card-text[data-size="s"] { font-size: 1.14rem; line-height: 1.45; }
+  .cook-card-text[data-size="xl"] { font-size: calc(1.85rem * var(--cook-scale, 1)); }
+  .cook-card-text[data-size="l"] { font-size: calc(1.55rem * var(--cook-scale, 1)); }
+  .cook-card-text[data-size="m"] { font-size: calc(1.32rem * var(--cook-scale, 1)); line-height: 1.45; }
+  .cook-card-text[data-size="s"] { font-size: calc(1.14rem * var(--cook-scale, 1)); line-height: 1.45; }
   .cook-prep-title { margin: 0 0 0.6rem; font-size: 1.7rem; line-height: 1.05; }
   .cook-prep-line { margin: 0 0 0.4rem; font-weight: 700; font-size: 1.05rem; }
   .cook-prep-veille { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0 1.2rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface-beige); font-weight: 700; font-size: 0.9rem; }
@@ -5056,6 +5074,15 @@
         <button class="cook-close" type="button" aria-label="Fermer la liste de courses">✕</button>
       </div>
       <div class="cook-body">
+        <section class="menu-section" aria-label="Menu de la semaine">
+          <h3 class="cook-sheet-sub">Menu de la semaine</h3>
+          <ul class="menu-list"></ul>
+          <p class="menu-empty">Ajoute des recettes depuis leur fiche avec « Ajouter au menu », puis fais ta liste de courses en un geste.</p>
+          <div class="menu-actions">
+            <button type="button" class="tool-btn menu-generate">Ajouter les ingrédients à la liste</button>
+            <button type="button" class="tool-btn menu-clear">Vider le menu</button>
+          </div>
+        </section>
         <form class="shop-add-row">
           <input type="text" class="shop-add-input" placeholder="Ajouter un article…" autocomplete="off">
           <button type="submit" class="tool-btn">Ajouter</button>
@@ -5091,6 +5118,47 @@
       input.value = "";
       renderShoppingList(overlay);
     });
+    function renderMenu() {
+      const listEl = overlay.querySelector(".menu-list");
+      listEl.innerHTML = MENU.map(m => {
+        const r = RECIPES.find(x => x.id === m.id);
+        if (!r) return "";
+        return `<li class="menu-item"><span class="menu-name">${escapeHtml(r.title)}</span>
+          <span class="menu-scale"><button type="button" data-menu-scale="down" data-id="${m.id}" aria-label="Moins de portions">−</button><span>${formatScaleFactor(m.f || 1)}</span><button type="button" data-menu-scale="up" data-id="${m.id}" aria-label="Plus de portions">+</button></span>
+          <button type="button" class="menu-remove" data-menu-remove="${m.id}" aria-label="Retirer du menu">✕</button></li>`;
+      }).join("");
+      const has = MENU.length > 0;
+      overlay.querySelector(".menu-empty").hidden = has;
+      overlay.querySelector(".menu-actions").hidden = !has;
+      listEl.querySelectorAll("[data-menu-scale]").forEach(btn => btn.addEventListener("click", () => {
+        const m = MENU.find(x => x.id === btn.dataset.id);
+        let idx = SCALE_STEPS.indexOf(m.f || 1);
+        if (idx < 0) idx = SCALE_STEPS.indexOf(1);
+        idx = btn.dataset.menuScale === "up" ? Math.min(idx + 1, SCALE_STEPS.length - 1) : Math.max(idx - 1, 0);
+        m.f = SCALE_STEPS[idx];
+        saveMenu();
+        renderMenu();
+      }));
+      listEl.querySelectorAll("[data-menu-remove]").forEach(btn => btn.addEventListener("click", () => {
+        MENU = MENU.filter(x => x.id !== btn.dataset.menuRemove);
+        saveMenu();
+        renderMenu();
+      }));
+    }
+    const generateBtn = overlay.querySelector(".menu-generate");
+    generateBtn.addEventListener("click", () => {
+      const n = addMenuToShopping();
+      renderShoppingList(overlay);
+      generateBtn.textContent = `${n} article${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la liste`;
+      setTimeout(() => { generateBtn.textContent = "Ajouter les ingrédients à la liste"; }, 2200);
+    });
+    overlay.querySelector(".menu-clear").addEventListener("click", () => {
+      if (!confirm("Vider le menu de la semaine ?")) return;
+      MENU = [];
+      saveMenu();
+      renderMenu();
+    });
+    renderMenu();
     overlay.querySelector(".shop-share").addEventListener("click", (e) => {
       shareShoppingList(e.currentTarget);
     });
@@ -5106,6 +5174,90 @@
       renderShoppingList(overlay);
     });
     renderShoppingList(overlay);
+  }
+
+  /* ---------- Menu de la semaine ---------- */
+  const MENU_KEY = "marmotton-menu";
+  function loadMenu() {
+    try { const m = JSON.parse(localStorage.getItem(MENU_KEY) || "[]"); return Array.isArray(m) ? m : []; } catch (e) { return []; }
+  }
+  let MENU = loadMenu();
+  function saveMenu() { try { localStorage.setItem(MENU_KEY, JSON.stringify(MENU)); } catch (e) {} }
+  const MENU_TAG = "Menu de la semaine";
+
+  const FRAC_GLYPHS = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 };
+  const NUM_TOKEN = "(?:\\d+\\s?[½¼¾⅓⅔]|[½¼¾⅓⅔]|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?)";
+  const QTY_PARSE_RE = new RegExp(`^\\s*(?:environ\\s*|env\\.?\\s*)?(${NUM_TOKEN})(?:\\s*(?:à|–|-)\\s*(${NUM_TOKEN}))?\\s*(.*)$`, "i");
+  const QTY_UNITS = [
+    [/^(?:kg|kilos?)(?![\p{L}])/iu, "g", 1000], [/^(?:g|gr|grammes?)(?![\p{L}])/iu, "g", 1],
+    [/^ml(?![\p{L}])/iu, "ml", 1], [/^cl(?![\p{L}])/iu, "ml", 10], [/^dl(?![\p{L}])/iu, "ml", 100], [/^(?:l|litres?)(?![\p{L}'’])/iu, "ml", 1000],
+    [/^(?:c\.?\s*à\s*soupe|cuill?[èe]res?\s*à\s*soupe|cs)(?![\p{L}])/iu, "c. à soupe", 1],
+    [/^(?:c\.?\s*à\s*caf[ée]|cuill?[èe]res?\s*à\s*caf[ée]|cc)(?![\p{L}])/iu, "c. à café", 1],
+  ];
+  function tokenNumber(t) {
+    t = t.trim();
+    let m;
+    if ((m = t.match(/^(\d+)?\s?([½¼¾⅓⅔])$/))) return (m[1] ? +m[1] : 0) + FRAC_GLYPHS[m[2]];
+    if ((m = t.match(/^(\d+)\/(\d+)$/))) return +m[1] / +m[2];
+    return parseFloat(t.replace(",", "."));
+  }
+  // « 200 g », « 2 c. à soupe », « 3 à 4 gousses » → { lo, hi, key, label } ; null si ce n'est pas une quantité (« au goût »).
+  function parseQtyForMenu(q) {
+    const m = String(q).match(QTY_PARSE_RE);
+    if (!m) return null;
+    const lo = tokenNumber(m[1]);
+    const hi = m[2] ? tokenNumber(m[2]) : lo;
+    if (isNaN(lo) || isNaN(hi)) return null;
+    const rest = m[3].trim();
+    for (const [re, key, factor] of QTY_UNITS) if (re.test(rest)) return { lo: lo * factor, hi: hi * factor, key, label: key };
+    // « 1 gros », « 1 grosse gousse », « 3 à 4 gousses » : on retire l'adjectif de taille pour pouvoir additionner.
+    let label = rest.split(/[,(]/)[0].trim().toLowerCase().replace(/^(?:gros(?:ses?)?|grandes?|petite?s?|moyen(?:ne)?s?|belles?)(?:\s+|$)/, "");
+    return { lo, hi, key: "u:" + normalize(label).replace(/s$/, ""), label };
+  }
+  function menuNumber(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
+  function formatMenuTotal(t) {
+    let { lo, hi, label } = t;
+    if (t.key === "g") label = hi >= 1000 ? (lo /= 1000, hi /= 1000, "kg") : "g";
+    if (t.key === "ml") label = hi >= 1000 ? (lo /= 1000, hi /= 1000, "L") : "ml";
+    if (t.key.startsWith("u:") && hi > 1 && label && !/[sx]$/.test(label)) label += "s";
+    const n = lo === hi ? menuNumber(lo) : `${menuNumber(lo)} à ${menuNumber(hi)}`;
+    return label ? `${n}${NBSP}${label}` : n;
+  }
+  // Additionne les ingrédients de toutes les recettes du menu (mêmes noms, mêmes unités).
+  function mergeMenuIngredients(menu) {
+    const map = new Map();
+    for (const { id, f } of menu) {
+      const r = RECIPES.find(x => x.id === id);
+      if (!r) continue;
+      const factor = f || 1;
+      r.sections.forEach(sec => (sec.ingredients || []).forEach(([name, qty]) => {
+        const base = String(name).replace(/\s*\([^)]*\)/g, "").trim();
+        const key = normalize(base).replace(/s$/, "");
+        let entry = map.get(key);
+        if (!entry) { entry = { name: base, totals: new Map(), raws: [] }; map.set(key, entry); }
+        const parsed = qty ? parseQtyForMenu(qty) : null;
+        if (!parsed) { if (qty && !entry.raws.includes(qty)) entry.raws.push(qty); return; }
+        const t = entry.totals.get(parsed.key);
+        if (t) { t.lo += parsed.lo * factor; t.hi += parsed.hi * factor; }
+        else entry.totals.set(parsed.key, { lo: parsed.lo * factor, hi: parsed.hi * factor, key: parsed.key, label: parsed.label });
+      }));
+    }
+    return [...map.values()].map(e => ({ name: e.name, qty: [...[...e.totals.values()].map(formatMenuTotal), ...e.raws].join(" + ") }));
+  }
+  function addMenuToShopping() {
+    SHOPPING = SHOPPING.filter(i => i.recipeTitle !== MENU_TAG);
+    const items = mergeMenuIngredients(MENU);
+    items.forEach(({ name, qty }) => SHOPPING.push({ id: shopItemId(), name, qty, checked: false, recipeTitle: MENU_TAG }));
+    saveShopping();
+    updateShoppingBadge();
+    return items.length;
+  }
+  function menuHas(id) { return MENU.some(m => m.id === id); }
+  function toggleMenu(id) {
+    if (menuHas(id)) MENU = MENU.filter(m => m.id !== id);
+    else MENU.push({ id, f: getScaleFactor(id) });
+    saveMenu();
+    return menuHas(id);
   }
 
   const familySelectEl = document.getElementById("family-select");
@@ -5253,14 +5405,30 @@
     return { cards, notesGroups };
   }
 
-  function cookIngredientsHTML(r, factor) {
+  // Ingrédients cochés pendant la cuisine (gardés tant que la recette n'est pas terminée).
+  const COOK_CHECKS = new Map();
+  function cookChecks(id) {
+    if (!COOK_CHECKS.has(id)) COOK_CHECKS.set(id, new Set());
+    return COOK_CHECKS.get(id);
+  }
+  function cookIngRow([name, qty, caveat], factor, checks) {
+    const key = normalize(String(name));
+    const on = checks.has(key);
+    return `<li class="cook-ing-row${on ? " is-checked" : ""}"><label><input type="checkbox" data-ing="${escapeHtml(key)}"${on ? " checked" : ""}><span class="cook-ing-name">${name}${caveat ? `<span class="caveat">${caveat}</span>` : ""}</span><span class="qty">${scaleQtyString(qty, factor)}</span></label></li>`;
+  }
+  const COOK_FONT_KEY = "marmotton-cook-font";
+  function loadCookFont() {
+    try { const n = parseInt(localStorage.getItem(COOK_FONT_KEY) || "0", 10); return Math.max(-2, Math.min(3, isNaN(n) ? 0 : n)); } catch (e) { return 0; }
+  }
+
+  function cookIngredientsHTML(r, factor, checks = new Set()) {
     const fam = FAMILIES[r.family];
     const withIng = r.sections.filter(s => s.ingredients && s.ingredients.length);
     if (!withIng.length) return `<p class="cook-no-ing">Pas d'ingrédients listés pour cette recette.</p>`;
     return withIng.map(s => `
       <div class="section" style="--famcolor:${fam.color}">
         ${s.heading ? `<h4>${qText(s.heading, factor)}</h4>` : ""}
-        <ul class="ing-list">${s.ingredients.map(ing => ingredientRow(ing, factor, false)).join("")}</ul>
+        <ul class="ing-list">${s.ingredients.map(ing => cookIngRow(ing, factor, checks)).join("")}</ul>
       </div>`).join("");
   }
 
@@ -5322,7 +5490,7 @@
     const prepGroups = notesGroups.filter(g => prepRe.test(g.heading));
     const otherNotes = notesGroups.filter(g => !prepRe.test(g.heading));
     const veille = needsDayBefore(r);
-    const portions = PORTIONS[r.id];
+    const portions = r.portions || PORTIONS[r.id];
     const totalSteps = cards.length;
     // Le « paquet » de cartes : avant de commencer, les étapes, les notes, puis la fin.
     const deck = [];
@@ -5341,6 +5509,10 @@
     overlay.innerHTML = `
       <div class="cook-header">
         <div class="cook-progress" aria-live="polite"></div>
+        <div class="cook-font">
+          <button type="button" data-font="-1" aria-label="Texte plus petit">A−</button>
+          <button type="button" data-font="1" aria-label="Texte plus grand">A+</button>
+        </div>
         <button class="cook-close" type="button" aria-label="Fermer le mode cuisine">✕</button>
       </div>
       <div class="cook-bar" aria-hidden="true"><i></i></div>
@@ -5372,6 +5544,14 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
     document.body.classList.add("cook-open");
+    let fontIdx = loadCookFont();
+    const applyFont = () => overlay.style.setProperty("--cook-scale", String(1 + fontIdx * 0.12));
+    applyFont();
+    overlay.querySelectorAll("[data-font]").forEach(btn => btn.addEventListener("click", () => {
+      fontIdx = Math.max(-2, Math.min(3, fontIdx + Number(btn.dataset.font)));
+      try { localStorage.setItem(COOK_FONT_KEY, String(fontIdx)); } catch (e) {}
+      applyFont();
+    }));
 
     const stageEl = overlay.querySelector(".cook-stage");
     const progressEl = overlay.querySelector(".cook-progress");
@@ -5385,14 +5565,14 @@
     const ingToggleBtn = overlay.querySelector(".cook-ing-toggle");
 
     function renderIngredients() {
-      ingListEl.innerHTML = cookIngredientsHTML(r, scaleFactor);
+      ingListEl.innerHTML = cookIngredientsHTML(r, scaleFactor, cookChecks(r.id));
       renderStepIngredients();
     }
     function renderStepIngredients() {
       const item = deck[current];
       const list = item.type === "step" ? ingredientsForStep(r, item.c.text) : [];
       ingStepEl.innerHTML = list.length
-        ? `<h3 class="cook-sheet-sub">Pour cette étape</h3><ul class="ing-list cook-ing-step-list">${list.map(ing => ingredientRow(ing, scaleFactor, false)).join("")}</ul>`
+        ? `<h3 class="cook-sheet-sub">Pour cette étape</h3><ul class="ing-list cook-ing-step-list">${list.map(ing => cookIngRow(ing, scaleFactor, cookChecks(r.id))).join("")}</ul>`
         : "";
       ingToggleBtn.classList.toggle("has-step", list.length > 0);
     }
@@ -5431,7 +5611,7 @@
                 <h4>${qText(g.heading || "Matériel", scaleFactor)}</h4>
                 <ul>${g.notes.map(n => `<li>${qText(n, scaleFactor)}</li>`).join("")}</ul>
               </div>`).join("")}
-            <p class="cook-prep-hint">Les quantités sont dans « Ingrédients », en bas.</p>
+            <p class="cook-prep-hint">Les quantités sont dans « Ingrédients », en bas. Touche le bord droit ou gauche de l'écran pour avancer ou reculer.</p>
           </div>`;
       }
       if (item.type === "notes") {
@@ -5471,7 +5651,7 @@
       nextBtn.textContent = current === deck.length - 1 ? "Terminer" : item.type === "prep" ? "Commencer" : "Suivant";
       renderStepIngredients();
       stageEl.scrollTop = 0;
-      if (item.type === "done") clearCook();
+      if (item.type === "done") { clearCook(); COOK_CHECKS.delete(r.id); }
       else if (current > 0) saveCook(r.id, current, deck.length, item.type === "step" ? `${item.n}/${totalSteps}` : "");
     }
 
@@ -5493,6 +5673,18 @@
     prevBtn.addEventListener("click", goPrev);
     ingToggleBtn.addEventListener("click", () => setSheet(sheetEl.hidden));
     backdropEl.addEventListener("click", () => setSheet(false));
+    sheetEl.addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-ing]");
+      if (!cb) return;
+      const key = cb.dataset.ing;
+      const checks = cookChecks(r.id);
+      if (cb.checked) checks.add(key); else checks.delete(key);
+      sheetEl.querySelectorAll("[data-ing]").forEach(other => {
+        if (other.dataset.ing !== key) return;
+        other.checked = cb.checked;
+        other.closest("li").classList.toggle("is-checked", cb.checked);
+      });
+    });
     overlay.querySelector(".cook-sheet-close").addEventListener("click", () => setSheet(false));
     // Glisser la poignée vers le bas ferme la feuille d'ingrédients.
     let grabY = null;
@@ -5566,6 +5758,11 @@
       const dy = e.clientY - pointerStartY;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         if (dx < 0) goNext(); else goPrev();
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && !e.target.closest("button, input, label, a, textarea, .cook-timer-widget")) {
+        // Un appui sur le bord de l'écran avance ou recule : pratique les mains pleines.
+        const x = e.clientX / window.innerWidth;
+        if (x > 0.7 && current < deck.length - 1) goNext();
+        else if (x < 0.3) goPrev();
       }
     });
     stageEl.addEventListener("pointercancel", () => { pointerActive = false; });
@@ -5631,6 +5828,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
                 Mode cuisine
               </button>
+              <button class="tool-btn menu-btn" type="button" data-menu="${r.id}" aria-pressed="${menuHas(r.id)}"><span>${menuHas(r.id) ? "Dans le menu ✓" : "Ajouter au menu"}</span></button>
               <button class="tool-btn share-btn" type="button" data-share="${r.id}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
                 Partager
@@ -5731,6 +5929,8 @@
     base.family = overlay.querySelector(".edit-family").value;
     base.subtitle = overlay.querySelector(".edit-subtitle").value.trim();
     base.time = overlay.querySelector(".edit-time").value.trim();
+    const portionsText = overlay.querySelector(".edit-portions").value.trim();
+    if (portionsText) base.portions = portionsText; else delete base.portions;
     base.tags = overlay.querySelector(".edit-tags").value.split(",").map(t => t.trim()).filter(Boolean);
     const intro = overlay.querySelector(".edit-intro").value.trim();
     if (intro) base.intro = intro; else delete base.intro;
@@ -5787,11 +5987,12 @@
 
   function openRecipeEditor(recipe) {
     const editingId = recipe.id;
+    const isNew = !RECIPES.some(r => r.id === editingId);
     const overlay = document.createElement("div");
     overlay.className = "cook-overlay";
     overlay.innerHTML = `
       <div class="cook-header">
-        <h2>Modifier la recette</h2>
+        <h2>${isNew ? "Nouvelle recette" : "Modifier la recette"}</h2>
         <button class="cook-close" type="button" aria-label="Fermer">✕</button>
       </div>
       <div class="cook-body edit-form">
@@ -5803,6 +6004,8 @@
         </label>
         <label>Sous-titre <input type="text" class="edit-subtitle" value="${escapeHtml(recipe.subtitle || "")}"></label>
         <label>Temps <input type="text" class="edit-time" value="${escapeHtml(recipe.time || "")}"></label>
+        <label>Pour combien <span class="edit-hint">(ex. 4 personnes, 8 belles parts)</span>
+          <input type="text" class="edit-portions" value="${escapeHtml(recipe.portions || PORTIONS[recipe.id] || "")}"></label>
         <label>Tags <span class="edit-hint">(séparés par des virgules)</span>
           <input type="text" class="edit-tags" value="${escapeHtml((recipe.tags || []).join(", "))}"></label>
         <label>Introduction <textarea class="edit-intro" rows="2">${escapeHtml(recipe.intro || "")}</textarea></label>
@@ -5811,7 +6014,7 @@
         <p class="edit-status" role="status"></p>
         <div class="edit-actions">
           <button type="button" class="tool-btn edit-save-btn">Publier</button>
-          <button type="button" class="tool-btn edit-delete-btn">Supprimer la recette</button>
+          ${isNew ? "" : `<button type="button" class="tool-btn edit-delete-btn">Supprimer la recette</button>`}
         </div>
       </div>`;
     document.body.appendChild(overlay);
@@ -5825,7 +6028,8 @@
     });
     bindSectionRemovers(overlay);
     overlay.querySelector(".edit-save-btn").addEventListener("click", () => saveRecipeFromForm(overlay, editingId, close));
-    overlay.querySelector(".edit-delete-btn").addEventListener("click", () => deleteRecipe(editingId, close));
+    const deleteBtn = overlay.querySelector(".edit-delete-btn");
+    if (deleteBtn) deleteBtn.addEventListener("click", () => deleteRecipe(editingId, close));
   }
 
   async function saveRecipeFromForm(overlay, editingId, close) {
@@ -5834,11 +6038,18 @@
     const title = overlay.querySelector(".edit-title").value.trim();
     if (!title) { statusEl.textContent = "Le titre est obligatoire."; return; }
     const recipe = recipeFromForm(overlay, editingId);
-    const nextRecipes = RECIPES.map(r => r.id === editingId ? recipe : r);
+    const isNew = !RECIPES.some(r => r.id === editingId);
+    if (isNew) {
+      const slug = normalize(recipe.title).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "recette";
+      let id = slug, n = 2;
+      while (RECIPES.some(r => r.id === id)) id = `${slug}-${n++}`;
+      recipe.id = id;
+    }
+    const nextRecipes = isNew ? [...RECIPES, recipe] : RECIPES.map(r => r.id === editingId ? recipe : r);
     saveBtn.disabled = true;
     statusEl.textContent = "Publication en cours…";
     try {
-      await publishRecipes(nextRecipes, `Modifie la recette « ${recipe.title} »`);
+      await publishRecipes(nextRecipes, `${isNew ? "Ajoute" : "Modifie"} la recette « ${recipe.title} »`);
       RECIPES = nextRecipes;
       RECIPES.forEach(indexRecipe);
       buildFamilySelect();
@@ -5931,6 +6142,7 @@
         <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Créer un jeton GitHub →</a></p>
         <label>Jeton d'accès <input type="password" class="edit-token-input" placeholder="github_pat_…" value="${hasToken ? escapeHtml(EDIT_TOKEN) : ""}"></label>
         <p class="edit-status" role="status">${hasToken ? "Mode édition actif sur cet appareil." : "Mode édition inactif — lecture seule sur cet appareil."}</p>
+        ${hasToken ? `<div class="section"><h4>Nouvelle recette</h4><p>Colle le texte d'une recette : l'appli prépare la fiche, tu la relis puis tu la publies.</p><button type="button" class="tool-btn paste-recipe-btn">Créer depuis un texte collé</button></div>` : ""}
         <div class="edit-actions">
           <button type="button" class="tool-btn edit-token-save">Activer sur cet appareil</button>
           ${hasToken ? `<button type="button" class="tool-btn edit-token-clear">Désactiver sur cet appareil</button>` : ""}
@@ -5941,6 +6153,8 @@
     function onKey(e) { if (e.key === "Escape") close(); }
     document.addEventListener("keydown", onKey);
     overlay.querySelector(".cook-close").addEventListener("click", close);
+    const pasteBtn = overlay.querySelector(".paste-recipe-btn");
+    if (pasteBtn) pasteBtn.addEventListener("click", () => { close(); openPasteRecipe(); });
     overlay.querySelector(".edit-token-save").addEventListener("click", () => {
       const val = overlay.querySelector(".edit-token-input").value.trim();
       if (!val) return;
@@ -5955,6 +6169,109 @@
       saveEditToken("");
       updateEditUI();
       close();
+    });
+  }
+
+  /* ---------- Créer une recette depuis un texte collé ---------- */
+  // Brouillon à relire : on repère le titre, « Pour N », les temps, les ingrédients (Nom – quantité), les étapes et les astuces.
+  function draftRecipeFromText(raw) {
+    const lines = raw.replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim() !== "");
+    const unbullet = l => l.trim().replace(/^[•·▪◦*\-–]\s+/, "").trim();
+    let title = unbullet(lines.shift() || "Nouvelle recette");
+    if (title === title.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(title)) title = title.charAt(0) + title.slice(1).toLowerCase();
+    let portions = "", prep = "", cook = "", subtitle = "";
+    const sections = [];
+    let cur = null, mode = "";
+    const open = (heading, kind) => { cur = { heading }; cur[kind] = []; sections.push(cur); return cur; };
+    const ingHead = /^(?:\d+[.)]\s*)?ingr[ée]dients?\s*:?$/i;
+    const stepHead = /^(?:\d+[.)]\s*)?(?:[ée]tapes?|pr[ée]paration|recette|instructions?|m[ée]thode)\s*:?$/i;
+    const noteHead = /^(?:\d+[.)]\s*)?(?:astuces?|conseils?|notes?|[àa] savoir)\b/i;
+    for (const line of lines) {
+      const t = line.trim();
+      // Ligne de résumé : « Pour 4 personnes – Préparation : 15 min – Cuisson : 1 h 15 »
+      if (/^pour\s/i.test(t) || /pr[ée]paration\s*:/i.test(t) || /cuisson\s*:/i.test(t)) {
+        let m;
+        if ((m = t.match(/(?:^|[–—|-]\s*)pour\s+([^–—|]+?)\s*(?=[–—|]|$)/i))) portions = m[1].trim();
+        if ((m = t.match(/pr[ée]paration\s*:\s*([^–—|]+?)\s*(?=[–—|]|$)/i))) prep = m[1].trim();
+        if ((m = t.match(/cuisson\s*:\s*([^–—|]+?)\s*(?=[–—|]|$)/i))) cook = m[1].trim();
+        continue;
+      }
+      if (/^ingr[ée]dient\s+quantit[ée]$/i.test(t.replace(/\t+/g, " "))) continue;
+      if (ingHead.test(t)) { mode = "ing"; cur = null; continue; }
+      if (stepHead.test(t)) { mode = "steps"; cur = null; continue; }
+      if (noteHead.test(t) && t.length < 90 && !/[.!?]$/.test(t)) {
+        mode = "notes";
+        let h = t.replace(/^\d+[.)]\s*/, "").replace(/\s*:$/, "");
+        const colon = h.match(/^[^:]{3,25}:\s*(.+)$/);
+        if (colon) h = colon[1];
+        if (h === h.toUpperCase()) h = h.toLowerCase();
+        open(h.charAt(0).toUpperCase() + h.slice(1), "notes");
+        continue;
+      }
+      if (mode === "") {
+        if (!subtitle && t.length < 140) subtitle = t; // première ligne libre sous le titre
+        continue;
+      }
+      if (mode === "ing") {
+        const clean = unbullet(t);
+        const looksLikeHeading = !/\t/.test(t) && !/\s[–—-]\s/.test(clean) && !/\d/.test(clean) && clean.length < 40 && !/^[•·▪◦*-]/.test(t);
+        if (looksLikeHeading) { open(`Ingrédients — ${clean}`, "ingredients"); continue; }
+        if (!cur) open("Ingrédients", "ingredients");
+        let name = clean, qty = "";
+        if (/\t/.test(clean)) { const parts = clean.split(/\t+/); name = parts[0].trim(); qty = parts.slice(1).join(" ").trim(); }
+        else { const m = clean.match(/^(.*?)\s+[–—]\s+([^–—]+)$/) || clean.match(/^(.*?)\s+-\s+([^-]+)$/); if (m) { name = m[1].trim(); qty = m[2].trim(); } }
+        const cav = name.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+        cur.ingredients.push(cav ? [cav[1], qty, cav[2]] : [name, qty]);
+        continue;
+      }
+      if (mode === "steps") {
+        let m;
+        if ((m = t.match(/^[ée]tape\s*\d+\s*[–—:-]\s*(.+)$/i))) { open(m[1].replace(/\s*\(.*\)\s*$/, "").trim(), "steps"); continue; }
+        const numbered = t.match(/^\d+[.)]\s+(.*)$/);
+        if (numbered && numbered[1].length < 40 && !/[.,;:!?]$/.test(numbered[1]) && !/^[•·▪◦*-]/.test(numbered[1])) { open(numbered[1].trim(), "steps"); continue; }
+        if (!cur || !cur.steps) open("Préparation", "steps");
+        const step = unbullet(t).replace(/^\d+[.)]\s+/, "");
+        if (step) cur.steps.push(step);
+        continue;
+      }
+      if (mode === "notes" && cur) cur.notes.push(unbullet(t).replace(/^\d+[.)]\s+/, ""));
+    }
+    const clean = sections.filter(sec => (sec.ingredients || sec.steps || sec.notes || []).length > 0);
+    const time = [prep && `${prep} de préparation`, cook && `${cook} de cuisson`].filter(Boolean).join(" + ");
+    const hay = normalize(title + " " + subtitle);
+    const family = /pain|brioche|pate a pizza|naan|buns|focaccia/.test(hay) ? "pain"
+      : /sauce|vinaigrette|condiment|mayonnaise/.test(hay) ? "sauce"
+      : /tiramisu|gateau|flan|cookie|tarte|creme|dessert|chouquette|mousse/.test(hay) ? "dessert"
+      : /foie gras|terrine|gougere|aperitif|charcuterie/.test(hay) ? "aperitif" : "plat";
+    return { id: "", title, family, subtitle, time, portions, tags: [], sections: clean.length ? clean : [{ heading: "Préparation", steps: lines.map(unbullet) }] };
+  }
+
+  function openPasteRecipe() {
+    const overlay = document.createElement("div");
+    overlay.className = "cook-overlay";
+    overlay.innerHTML = `
+      <div class="cook-header">
+        <h2>Nouvelle recette</h2>
+        <button class="cook-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <div class="cook-body edit-form">
+        <p>Colle ici le texte de la recette (titre, ingrédients, étapes, astuces). L'appli prépare une fiche que tu pourras relire et corriger avant de la publier.</p>
+        <label>Texte de la recette <textarea class="paste-text" rows="14" placeholder="Titre de la recette&#10;Pour 4 personnes – Préparation : 15 min – Cuisson : 1 h&#10;Ingrédients&#10;Farine – 500 g&#10;Étapes&#10;1. …"></textarea></label>
+        <div class="edit-actions">
+          <button type="button" class="tool-btn paste-go">Préparer la fiche</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    function close() { overlay.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    overlay.querySelector(".cook-close").addEventListener("click", close);
+    overlay.querySelector(".paste-go").addEventListener("click", () => {
+      const text = overlay.querySelector(".paste-text").value;
+      if (!text.trim()) return;
+      const draft = draftRecipeFromText(text);
+      close();
+      openRecipeEditor(draft);
     });
   }
 
@@ -6187,7 +6504,7 @@
 
   function pileRecipeHTML(r) {
     const ingredients = r.sections.reduce((n, s) => n + (s.ingredients ? s.ingredients.length : 0), 0);
-    const portions = PORTIONS[r.id];
+    const portions = r.portions || PORTIONS[r.id];
     const tags = (r.tags || []).slice(0, 4);
     return `${pilePicto(r.family)}
       <span class="pile-name">${nbsp(escapeHtml(r.title))}</span>
@@ -6509,6 +6826,13 @@
       btn.addEventListener("click", () => {
         const r = RECIPES.find(x => x.id === btn.dataset.cook);
         if (r) openCookMode(r, getScaleFactor(r.id));
+      });
+    });
+    root.querySelectorAll(".menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const on = toggleMenu(btn.dataset.menu);
+        btn.setAttribute("aria-pressed", String(on));
+        btn.querySelector("span").textContent = on ? "Dans le menu ✓" : "Ajouter au menu";
       });
     });
     root.querySelectorAll(".share-btn").forEach(btn => {
