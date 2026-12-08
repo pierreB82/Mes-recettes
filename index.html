@@ -61,6 +61,7 @@
 
   :root {
     --app-h: 100%;
+    --doc-h: 100dvh;
     --app-top: 0px;
     --clip-bottom: 0px;
     --safe-top: env(safe-area-inset-top, 0px);
@@ -202,7 +203,7 @@
     background: var(--paper);
     background-image: var(--page-bg-image);
     background-attachment: fixed;
-    min-height: 100dvh;
+    min-height: var(--doc-h);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.5;
@@ -1023,7 +1024,8 @@
   body.pile-on .hero-mosaic-wrap,
   body.pile-on .family-tiles,
   body.pile-on .family-reset-row { display: none; }
-  body.pile-mode { overflow: hidden; height: 100dvh; }
+  html { min-height: var(--doc-h); }
+  body.pile-mode { overflow: hidden; height: var(--doc-h); }
   /* L'écran est une colonne : l'en-tête, puis la pile qui prend tout le reste, jusqu'au bord bas. */
   body.pile-mode > .wrap {
     position: fixed;
@@ -6069,6 +6071,8 @@
     const root = document.documentElement.style;
     root.setProperty("--app-h", h ? `${h}px` : "100%");
     root.setProperty("--app-top", `${top}px`);
+    // La page elle-même doit couvrir tout l'écran : sinon l'iPhone ne dessine rien sous sa hauteur annoncée.
+    root.setProperty("--doc-h", h ? `${h}px` : "100dvh");
     root.setProperty("--clip-bottom", `${clip}px`);
   }
   // iOS peut décaler ou raccourcir la fenêtre après l'ouverture d'une fiche plein écran ou du mode cuisine :
@@ -6110,7 +6114,7 @@
 
   // Diagnostic : appui long sur « MARMOTTON » (accueil) ou sur le compteur d'étape (mode cuisine)
   // affiche les dimensions vues par le téléphone et la version de l'appli.
-  const APP_VERSION = "2026-12-08-d";
+  const APP_VERSION = "2026-12-08-e";
   function showDiagnostic() {
     const probe = document.createElement("div");
     probe.style.cssText = "position:fixed;top:0;left:0;width:1px;bottom:0;visibility:hidden";
@@ -6125,7 +6129,7 @@
     box.style.cssText = "position:fixed;z-index:999;left:8px;right:8px;top:90px;margin:0;padding:10px;background:#fff;color:#000;font:12px/1.4 monospace;border:2px solid #000;white-space:pre-wrap";
     box.textContent = [`version ${APP_VERSION}`, `inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`,
       `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) + " top " + Math.round(vv.offsetTop) : "?"}`,
-      `fixed top/bottom 0 = ${Math.round(pr.top)}→${Math.round(pr.bottom)}`, `scrollY ${Math.round(scrollY)}`,
+      `fixed top/bottom 0 = ${Math.round(pr.top)}→${Math.round(pr.bottom)}`, `scrollY ${Math.round(scrollY)}`, `doc ${document.documentElement.offsetHeight}/${document.body.offsetHeight} dvh-h ${document.documentElement.style.getPropertyValue("--doc-h")}`,
       `app-h ${document.documentElement.style.getPropertyValue("--app-h")} top ${document.documentElement.style.getPropertyValue("--app-top")} clip ${document.documentElement.style.getPropertyValue("--clip-bottom")}`,
       `standalone ${navigator.standalone}`, `focus ${document.activeElement && document.activeElement.tagName}`,
       `wrap ${rect(document.querySelector("body > .wrap"))}`, `cook ${rect(document.querySelector(".cook-overlay"))}`,
