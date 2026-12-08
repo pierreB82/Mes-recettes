@@ -1345,6 +1345,8 @@
     letter-spacing: 0.01em;
   }
   .cook-font { display: flex; gap: 0.4rem; }
+  .cook-font-toast { position: absolute; top: calc(var(--safe-top) + 4.2rem); left: 50%; transform: translateX(-50%); z-index: 8; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 0.9rem; pointer-events: none; }
+  .cook-font-toast[hidden] { display: none; }
   .cook-font button { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
   .cook-ing-row label { display: flex; align-items: center; gap: 0.7rem; width: 100%; cursor: pointer; }
   .cook-ing-row input { width: 22px; height: 22px; flex: none; accent-color: var(--support); }
@@ -1391,13 +1393,13 @@
   .cook-card-text[data-size="m"] { font-size: calc(1.32rem * var(--cook-scale, 1)); line-height: 1.45; }
   .cook-card-text[data-size="s"] { font-size: calc(1.14rem * var(--cook-scale, 1)); line-height: 1.45; }
   .cook-prep-title { margin: 0 0 0.6rem; font-size: 1.7rem; line-height: 1.05; }
-  .cook-prep-line { margin: 0 0 0.4rem; font-weight: 700; font-size: 1.05rem; }
+  .cook-prep-line { margin: 0 0 0.4rem; font-weight: 700; font-size: calc(1.05rem * var(--cook-scale, 1)); }
   .cook-prep-veille { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0 1.2rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface-beige); font-weight: 700; font-size: 0.9rem; }
   .cook-prep-veille svg { width: 14px; height: 14px; }
-  .cook-prep-hint { margin: 1.5rem 0 0; font-size: 0.92rem; color: var(--ink-soft); }
+  .cook-prep-hint { margin: 1.5rem 0 0; font-size: calc(0.92rem * var(--cook-scale, 1)); color: var(--ink-soft); }
   .cook-done { text-align: center; padding-top: 12vh; }
   .cook-done-title { margin: 0; font-size: 3rem; line-height: 1; color: var(--support); }
-  .cook-done-sub { margin: 0.8rem 0 2rem; color: var(--ink-soft); font-size: 1.05rem; }
+  .cook-done-sub { margin: 0.8rem 0 2rem; color: var(--ink-soft); font-size: calc(1.05rem * var(--cook-scale, 1)); }
   .cook-done-actions { display: flex; flex-direction: column; gap: 0.7rem; }
   .cook-stage {
     flex: 1 1 auto;
@@ -1428,7 +1430,7 @@
   .cook-card-notes-group + .cook-card-notes-group { margin-top: 1.5rem; }
   .cook-card-notes-group h4 { margin: 0 0 0.5rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
   .cook-card-notes-group ul { margin: 0; padding: 0; list-style: none; }
-  .cook-card-notes-group li { font-size: 1.05rem; line-height: 1.5; padding: 0.3rem 0; color: var(--ink-soft); }
+  .cook-card-notes-group li { font-size: calc(1.05rem * var(--cook-scale, 1)); line-height: 1.5; padding: 0.3rem 0; color: var(--ink-soft); }
   .cook-timer-widget {
     margin-top: 1.75rem;
     padding: 1.1rem;
@@ -5598,14 +5600,27 @@
     document.body.style.overflow = "hidden";
     document.body.classList.add("cook-open");
     let fontIdx = loadCookFont();
-    const applyFont = () => overlay.style.setProperty("--cook-scale", String(1 + fontIdx * 0.12));
+    const fontToast = document.createElement("div");
+    fontToast.className = "cook-font-toast";
+    fontToast.hidden = true;
+    overlay.appendChild(fontToast);
+    let fontToastTimer = 0;
+    const applyFont = (announce) => {
+      const scale = 1 + fontIdx * 0.18;
+      overlay.style.setProperty("--cook-scale", String(scale));
+      if (!announce) return;
+      fontToast.textContent = `Texte ${Math.round(scale * 100)} %`;
+      fontToast.hidden = false;
+      clearTimeout(fontToastTimer);
+      fontToastTimer = setTimeout(() => { fontToast.hidden = true; }, 1100);
+    };
     applyFont();
     overlay.querySelector(".cook-header").addEventListener("pointerup", (e) => e.stopPropagation());
     overlay.querySelectorAll("[data-font]").forEach(btn => btn.addEventListener("click", (e) => {
       e.stopPropagation();
       fontIdx = Math.max(-2, Math.min(3, fontIdx + Number(btn.dataset.font)));
       try { localStorage.setItem(COOK_FONT_KEY, String(fontIdx)); } catch (e) {}
-      applyFont();
+      applyFont(true);
     }));
 
     const stageEl = overlay.querySelector(".cook-stage");
