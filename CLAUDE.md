@@ -75,8 +75,14 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Texte de l'étape : taille selon la longueur (`data-size` xl/l/m/s) ; quantités, températures, durées et vitesses surlignées (`cookHighlight`, `.cook-key`).
 - « Ingrédients » ouvre une feuille en bas (fermer : fond, ✕, poignée glissée, Échap) : sélecteur de portions (`SCALES`, partagé avec la fiche), « Pour cette étape » (ingrédients retrouvés dans le texte par `ingredientsForStep`, approximatif) puis tous les ingrédients.
 - Minuteur : une carte par durée détectée (`extractDurations`), bouton pleine largeur ; pilote le même minuteur flottant (`ACTIVE_TIMERS`) que les puces de la fiche, qui reste visible sous l'en-tête pendant la cuisine (`body.cook-open`).
+- Dans la feuille « Ingrédients », chaque ingrédient se coche (`COOK_CHECKS`, gardé jusqu'à la fin de la recette). Boutons A− / A+ dans l'en-tête (taille du texte, `--cook-scale`, clé `marmotton-cook-font`). Un appui sur le bord droit ou gauche de l'écran avance ou recule.
 - Wake Lock tant que le mode est ouvert. Reprise : voir « Fichiers, installation et reprise » (index de carte mémorisé).
 - Les quantités écrites dans le texte suivent le sélecteur de portions si elles sont marquées avec des accolades.
+
+## Menu de la semaine et nouvelle recette
+
+- « Ajouter au menu » (bouton vert de la fiche) range la recette, avec ses portions, dans `marmotton-menu` (`localStorage`). Le menu s'affiche en haut de la liste de courses, où l'on règle les portions de chaque recette ; « Ajouter les ingrédients à la liste » additionne tous les ingrédients (`mergeMenuIngredients` : mêmes noms, mêmes unités g/kg/ml/cl/L/cuillères/pièces ; « au goût » est repris tel quel) et les met dans la liste (étiquette « Menu de la semaine », remplacée à chaque génération).
+- Réglages (engrenage, avec jeton actif) → « Créer depuis un texte collé » : `draftRecipeFromText` repère titre, « Pour N », « Préparation : … Cuisson : … », ingrédients (`Nom – quantité` ou tabulation, parenthèses → remarque), étapes (« Étape N – titre » ou « 1. Titre » = nouvelle section), astuces/conseils ; le brouillon s'ouvre dans l'éditeur (`openRecipeEditor`, recette sans id = nouvelle) pour relecture avant publication. Le champ « Pour combien » (`portions`, prioritaire sur la constante `PORTIONS`) est dans l'éditeur.
 
 ## Notes
 
