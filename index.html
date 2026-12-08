@@ -62,6 +62,7 @@
   :root {
     --app-h: 100%;
     --app-top: 0px;
+    --clip-bottom: 0px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --paper: #fffaeb;
@@ -1224,7 +1225,7 @@
     background-image: var(--page-bg-image);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: calc(var(--safe-top) + 0.75rem) 1rem calc(2rem + var(--safe-bottom));
+    padding: calc(var(--safe-top) + 0.75rem) 1rem calc(2rem + var(--safe-bottom) + var(--clip-bottom));
   }
   .recipe-sheet[hidden] { display: none; }
   #search, .family-select, .note-input, .edit-form input, .edit-form select, .edit-form textarea { font-size: max(16px, 1rem) !important; }
@@ -1312,7 +1313,7 @@
     z-index: 6;
     max-height: 78%;
     overflow-y: auto;
-    padding: 0.5rem 1.25rem calc(1.5rem + var(--safe-bottom));
+    padding: 0.5rem 1.25rem calc(1.5rem + var(--safe-bottom) + var(--clip-bottom));
     background: var(--paper-raised);
     border-radius: 24px 24px 0 0;
     border: 2px solid var(--ink);
@@ -1420,7 +1421,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.8rem 1.25rem calc(0.8rem + var(--safe-bottom));
+    padding: 0.8rem 1.25rem calc(0.8rem + var(--safe-bottom) + var(--clip-bottom));
     border-top: 1px solid var(--line);
     background: transparent;
   }
@@ -5899,9 +5900,21 @@
         h = Math.max(screenHeightNow(), window.innerHeight);
       }
     } catch (e) {}
+    // Zone réellement visible plus courte que l'écran (cas observé sur iPhone) : les boutons du bas remontent d'autant,
+    // pour ne jamais être coupés.
+    let clip = 0;
+    try {
+      const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (standalone && !keyboardOpen()) {
+        const vv = window.visualViewport;
+        const visible = Math.min(window.innerHeight, vv ? vv.height + vv.offsetTop : Infinity);
+        clip = Math.max(0, Math.min(90, Math.round(screenHeightNow() - visible)));
+      }
+    } catch (e) {}
     const root = document.documentElement.style;
     root.setProperty("--app-h", h ? `${h}px` : "100%");
     root.setProperty("--app-top", `${top}px`);
+    root.setProperty("--clip-bottom", `${clip}px`);
   }
   // iOS peut décaler ou raccourcir la fenêtre après l'ouverture d'une fiche plein écran ou du mode cuisine :
   // on recale la hauteur, la position de la page et la pile à chaque retour, et une fois de plus juste après.
@@ -5942,7 +5955,7 @@
 
   // Diagnostic : appui long sur « MARMOTTON » (accueil) ou sur le compteur d'étape (mode cuisine)
   // affiche les dimensions vues par le téléphone et la version de l'appli.
-  const APP_VERSION = "2026-12-08-c";
+  const APP_VERSION = "2026-12-08-d";
   function showDiagnostic() {
     const probe = document.createElement("div");
     probe.style.cssText = "position:fixed;top:0;left:0;width:1px;bottom:0;visibility:hidden";
@@ -5958,7 +5971,7 @@
     box.textContent = [`version ${APP_VERSION}`, `inner ${innerWidth}x${innerHeight}`, `screen ${screen.width}x${screen.height}`,
       `visual ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) + " top " + Math.round(vv.offsetTop) : "?"}`,
       `fixed top/bottom 0 = ${Math.round(pr.top)}→${Math.round(pr.bottom)}`, `scrollY ${Math.round(scrollY)}`,
-      `app-h ${document.documentElement.style.getPropertyValue("--app-h")} top ${document.documentElement.style.getPropertyValue("--app-top")}`,
+      `app-h ${document.documentElement.style.getPropertyValue("--app-h")} top ${document.documentElement.style.getPropertyValue("--app-top")} clip ${document.documentElement.style.getPropertyValue("--clip-bottom")}`,
       `standalone ${navigator.standalone}`, `focus ${document.activeElement && document.activeElement.tagName}`,
       `wrap ${rect(document.querySelector("body > .wrap"))}`, `cook ${rect(document.querySelector(".cook-overlay"))}`,
       `cook-nav ${rect(document.querySelector(".cook-nav"))}`, `safe ${getComputedStyle(document.documentElement).getPropertyValue("--safe-top")}`].join("\n");
