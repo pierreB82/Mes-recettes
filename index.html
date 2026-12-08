@@ -60,6 +60,14 @@
   }
 
   :root {
+    /* Rôles des couleurs : marque (jaune moutarde) = bande des fiches, surlignage, pastilles ;
+       action (orange / terracotta) = boutons principaux et progression ;
+       appui (vert) = liste de courses et confirmations. */
+    --brand: var(--accent-yellow);
+    --action: var(--accent);
+    --action-ink: var(--accent-ink);
+    --support: var(--fam-plat);
+    --support-bg: var(--fam-plat-bg);
     --app-h: 100%;
     --doc-h: 100dvh;
     --app-top: 0px;
@@ -591,8 +599,8 @@
     padding: 0.5rem 0.9rem;
     border-radius: 999px;
     border: 2px solid var(--ink);
-    background: var(--accent-yellow, #f2b705);
-    color: #2a2318;
+    background: var(--action);
+    color: var(--action-ink);
     font: inherit;
     font-size: 0.85rem;
     font-weight: 700;
@@ -938,9 +946,14 @@
     color: var(--lettrage);
   }
   .card[data-open="true"] .panel-toolbar .cook-btn {
-    background: var(--accent-yellow);
-    color: var(--band-ink);
+    background: var(--action);
+    color: var(--action-ink);
     border: 2px solid var(--band-ink);
+  }
+  .card[data-open="true"] .panel-toolbar .shop-add-btn {
+    color: var(--support);
+    border: 2px solid var(--support);
+    box-shadow: none;
   }
   .card[data-open="true"] .panel-toolbar .cook-btn { order: 1; }
   .card[data-open="true"] .panel-toolbar .shop-add-btn { order: 2; }
@@ -1348,7 +1361,7 @@
   .cook-prep-veille svg { width: 14px; height: 14px; }
   .cook-prep-hint { margin: 1.5rem 0 0; font-size: 0.92rem; color: var(--ink-soft); }
   .cook-done { text-align: center; padding-top: 12vh; }
-  .cook-done-title { margin: 0; font-size: 3rem; line-height: 1; color: var(--lettrage); }
+  .cook-done-title { margin: 0; font-size: 3rem; line-height: 1; color: var(--support); }
   .cook-done-sub { margin: 0.8rem 0 2rem; color: var(--ink-soft); font-size: 1.05rem; }
   .cook-done-actions { display: flex; flex-direction: column; gap: 0.7rem; }
   .cook-stage {
@@ -1495,7 +1508,7 @@
   .picker-hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 1rem; }
   .picker-list { margin: 0; padding: 0; list-style: none; }
   .picker-row { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.5rem 0; cursor: pointer; border-bottom: 1px dotted var(--line); }
-  .picker-row input[type="checkbox"] { flex-shrink: 0; width: 19px; height: 19px; margin-top: 0.1rem; accent-color: var(--accent); }
+  .picker-row input[type="checkbox"] { flex-shrink: 0; width: 19px; height: 19px; margin-top: 0.1rem; accent-color: var(--support); }
   .picker-name { flex: 1 1 auto; font-size: 0.95rem; }
   .picker-qty { flex-shrink: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 
@@ -1554,7 +1567,7 @@
     min-width: 0;
     cursor: pointer;
   }
-  .shop-item-label input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+  .shop-item-label input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--support); }
   .shop-item-text { display: flex; flex-direction: column; min-width: 0; }
   .shop-item-name { font-size: 0.98rem; }
   .shop-item-qty { font-size: 0.8rem; color: var(--ink-soft); }
