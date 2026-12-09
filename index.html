@@ -5532,7 +5532,8 @@
   function shareRecipe(r, btn, factor = 1) {
     const url = location.origin + location.pathname + "#" + r.id;
     // Le lien vient en premier, avec un petit mot, puis la recette complète.
-    const message = `Voici « ${r.title} ». N'hésite pas à consulter la recette complète en cliquant sur ce lien :\n${url}\n\n${recipeText(r, factor)}`;
+    // Le lien est seul sur la première ligne (c'est ce qui le rend cliquable de façon fiable dans Messages).
+    const message = `${url}\n\nVoici « ${r.title} » : n'hésite pas à consulter la recette complète en cliquant sur le lien ci-dessus.\n\n${recipeText(r, factor)}`;
     if (navigator.share) {
       navigator.share({ title: r.title, text: message }).catch(() => {});
       return;
