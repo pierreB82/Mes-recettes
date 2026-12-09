@@ -5531,13 +5531,14 @@
 
   function shareRecipe(r, btn, factor = 1) {
     const url = location.origin + location.pathname + "#" + r.id;
-    const text = recipeText(r, factor);
+    // Le lien vient en premier, avec un petit mot, puis la recette complète.
+    const message = `Voici « ${r.title} ». N'hésite pas à consulter la recette complète en cliquant sur ce lien :\n${url}\n\n${recipeText(r, factor)}`;
     if (navigator.share) {
-      navigator.share({ title: r.title, text, url }).catch(() => {});
+      navigator.share({ title: r.title, text: message }).catch(() => {});
       return;
     }
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(text + "\n" + url).then(() => {
+      navigator.clipboard.writeText(message).then(() => {
         const original = btn.innerHTML;
         btn.textContent = "Copié dans le presse-papiers";
         setTimeout(() => { btn.innerHTML = original; }, 1600);
