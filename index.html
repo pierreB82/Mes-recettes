@@ -4822,7 +4822,8 @@
       } else if (g.pnum !== undefined) {
         seconds = Math.round(parseFloat(g.pnum.replace(",", ".")) * unitMultiplier(g.punit));
       }
-      if (seconds && seconds > 0) found.push({ label: match, seconds });
+      // Pas de minuteur pour moins de 5 secondes ni pour plus de 6 heures (fermentations, séchages : ça n'a pas de sens).
+      if (seconds && seconds >= 5 && seconds <= 6 * 3600) found.push({ label: match, seconds });
       return match;
     });
     return found;
