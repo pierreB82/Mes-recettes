@@ -978,6 +978,7 @@
   .card[data-open="true"] .panel-toolbar .menu-btn { flex: 1 1 40%; justify-content: center; order: 3; }
   .card[data-open="true"] .panel-toolbar .menu-btn { color: var(--support); }
   .card[data-open="true"] .panel-toolbar .menu-btn[aria-pressed="true"] { background: var(--support-bg); }
+  .inline-recipe-link { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: var(--action); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
   .menu-section { margin-bottom: 1.4rem; }
   .menu-list { list-style: none; margin: 0 0 0.6rem; padding: 0; }
   .menu-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px dotted var(--line); }
@@ -4583,7 +4584,7 @@
             "Éteindre et laisser tiédir 10 à 15 minutes.",
             "Verser tout (morceaux et liquide) dans un chinois garni de mousseline, posé sur une casserole propre.",
             "Laisser égoutter toute la nuit, sans presser ni remuer, pour une gelée limpide.",
-            "Garder les morceaux pour la pâte de coing (voir la recette « Pâte de coing »)."
+            "Garder les morceaux pour la [[pate-coing|pâte de coing]] (touche le lien pour ouvrir la recette)."
           ]
         },
         {
@@ -4684,7 +4685,7 @@
         {
           "heading": "Préparer la pulpe",
           "steps": [
-            "Partir de coings déjà cuits à l'eau : ce sont les morceaux restés dans le chinois après la gelée de coing. Retirer trognons et pépins, mixer au mixeur plongeant, puis passer au tamis ou au chinois en écrasant à la louche (ou sauter le tamisage pour une texture plus rustique).",
+            "Partir de coings déjà cuits à l'eau : ce sont les morceaux restés dans le chinois après la [[gelee-coing|gelée de coing]] (touche le lien pour ouvrir la recette). Retirer trognons et pépins, mixer au mixeur plongeant, puis passer au tamis ou au chinois en écrasant à la louche (ou sauter le tamisage pour une texture plus rustique).",
             "Si la pulpe n'est pas cuisinée dans les 3 jours, la congeler."
           ]
         },
@@ -5092,12 +5093,15 @@
       .replace(/(«)[ ]+/g, `$1${NBSP}`);
   }
   function qText(text, factor = 1, interactive = false) {
-    return nbsp(text).replace(/\{([^{}]+)\}/g, (_, seg) => interactive
+    // [[identifiant|texte]] : lien vers une autre recette (cliquable dans la fiche, simple texte ailleurs).
+    return nbsp(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, id, label) => interactive
+      ? `<button type="button" class="related-link inline-recipe-link" data-goto="${escapeHtml(id.trim())}">${label}</button>`
+      : label).replace(/\{([^{}]+)\}/g, (_, seg) => interactive
       ? `<span class="qty-inline" data-base-qty="${escapeHtml(seg)}">${seg}</span>`
       : scaleQtyString(seg, factor));
   }
   function stripQ(text) {
-    return String(text).replace(/[{}]/g, "");
+    return String(text).replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1").replace(/[{}]/g, "");
   }
 
   function applyScale(card, factor) {

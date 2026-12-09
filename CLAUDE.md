@@ -66,6 +66,7 @@ Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant 
 - Rendu : `qText()` remplace `{…}` par un `<span class="qty-inline">` recalculé par `applyScale()` (fiche), ou par le texte déjà multiplié (mode cuisine, partage). `stripQ()` retire les accolades pour la recherche et la détection des minuteurs.
 - Calcul : `scaleQtyString()` gère les fractions (`1/3`, `½`, `1½`), les plages (`350 à 400 g`) et arrondit lisiblement (fractions pour les cuillères et pièces, décimales pour poids et volumes).
 - Exception connue : « souvent 4 œufs et demi suffisent » (gougères) n'est pas marqué, « et demi » ne se multiplie pas correctement.
+- Lien vers une autre recette dans un texte : `[[identifiant|texte affiché]]` (étapes, notes, intro, sous-titre). Dans la fiche, `qText(…, interactive)` le rend en bouton cliquable (`.inline-recipe-link`, classe `related-link`, ouvre l'autre recette) ; dans le mode cuisine, le partage et la recherche (`stripQ`), il n'y a que le texte affiché. Exemple : gelée de coing ↔ pâte de coing.
 - Les accolades sont visibles dans l'éditeur de recette (un rappel y est affiché) et sont conservées à l'enregistrement.
 
 ## Mode cuisine (carrousel pas à pas)
