@@ -4767,6 +4767,21 @@
           ]
         },
         {
+          "heading": "Ingrédients — Pour graisser",
+          "ingredients": [
+            [
+              "Huile neutre",
+              "un peu",
+              "saladier, plan de travail, film alimentaire"
+            ],
+            [
+              "Beurre doux",
+              "un peu",
+              "pour beurrer le plat"
+            ]
+          ]
+        },
+        {
           "heading": "Préparer le tangzhong",
           "steps": [
             "Le tangzhong est une préparation de farine et de lait chauffés ensemble : il retient davantage d'humidité dans la pâte et donne des rolls particulièrement moelleux. Verser les {22 g} de farine T45 ou T55 dans une petite casserole, ajouter les {125 ml} de lait entier froid et fouetter jusqu'à obtenir un mélange parfaitement homogène, sans grumeaux.",
@@ -4777,13 +4792,13 @@
         {
           "heading": "Préparer la pâte au robot",
           "steps": [
-            "C'est l'étape qui demande le plus d'attention : on cherche à développer un réseau de gluten assez solide pour obtenir une mie filante. Avant de commencer, sortir le beurre du réfrigérateur pour qu'il soit mou mais pas fondu, préparer l'œuf, vérifier que le tangzhong est refroidi et garder les {30 ml} de lait entier de réserve de côté."
+            "C'est l'étape qui demande le plus d'attention : on cherche à développer un réseau de gluten assez solide pour obtenir une mie filante. Avant de commencer, sortir les {80 g} de beurre doux du réfrigérateur pour qu'il soit mou mais pas fondu, préparer {1 œuf}, vérifier que le tangzhong est refroidi et garder les {30 ml} de lait entier de réserve de côté."
           ]
         },
         {
           "heading": "Mélange initial",
           "steps": [
-            "Installer le crochet pétrisseur sur le robot. Verser dans le bol le tangzhong refroidi, les {205 ml} de lait entier, l'œuf et les {47 g} de sucre blanc ordinaire (sucre semoule, pas de cassonade).",
+            "Installer le crochet pétrisseur sur le robot. Verser dans le bol le tangzhong refroidi, les {205 ml} de lait entier, {1 œuf} et les {47 g} de sucre blanc ordinaire (sucre semoule, pas de cassonade).",
             "Ajouter les {478 g} de farine T45 (ou T55) par-dessus. Déposer les {5 g} de levure boulangère sèche instantanée sur un côté de la farine et les {8 g} de sel à l'opposé, également sur la farine : éviter qu'ils soient directement en contact avant le mélange.",
             "Mettre le robot en vitesse minimale (vitesse 1 sur un KitchenAid) et mélanger pendant 1 à 2 minutes, juste le temps que les ingrédients commencent à s'amalgamer et qu'il ne reste pratiquement plus de farine sèche. Ne pas chercher à obtenir une pâte lisse à cette étape."
           ]
@@ -4853,7 +4868,7 @@
           "heading": "Préparer le glaçage Philadelphia",
           "steps": [
             "Pendant la cuisson, déposer les {40 g} de beurre doux mou dans un saladier, ajouter les {150 g} de Philadelphia nature et fouetter jusqu'à obtenir une texture parfaitement homogène.",
-            "Ajouter les {100 g} de sucre glace, incorporer l'extrait de vanille et la pincée de sel, puis ajouter progressivement les {15 ml} de crème liquide entière. Fouetter jusqu'à obtenir une crème lisse, souple et onctueuse, assez épaisse pour tenir sur les rolls tout en restant facile à étaler."
+            "Ajouter les {100 g} de sucre glace, incorporer {1 c. à café} d'extrait de vanille et la pincée de sel, puis ajouter progressivement les {15 ml} de crème liquide entière. Fouetter jusqu'à obtenir une crème lisse, souple et onctueuse, assez épaisse pour tenir sur les rolls tout en restant facile à étaler."
           ]
         },
         {
@@ -5239,9 +5254,18 @@
     }
     return String(Math.round(x * 100) / 100).replace(".", ",");
   }
+  // Accord après mise à l'échelle : « 2 œuf » → « 2 œufs », « 1 gousses » → « 1 gousse » (pluriel à partir de 2).
+  const COUNT_NOUNS_RE = /(\d+(?:[.,]\d+)?|\d*\s?[½¼¾⅓⅔])\s+(œufs?|pincées?|gousses?|branches?|feuilles?|tranches?)(?![\p{L}])/giu;
+  function fixPlurals(str) {
+    return str.replace(COUNT_NOUNS_RE, (m, num, noun) => {
+      const v = tokenNumber(num.trim());
+      const base = noun.replace(/s$/i, "");
+      return `${num} ${!isNaN(v) && v >= 2 ? base + "s" : base}`;
+    });
+  }
   function scaleQtyString(str, factor) {
     if (factor === 1 || !str) return str;
-    return str.replace(QTY_NUMBER_RE, (m, wInt, wGlyph, fNum, fDen, plain, glyph, offset) => {
+    return fixPlurals(str.replace(QTY_NUMBER_RE, (m, wInt, wGlyph, fNum, fDen, plain, glyph, offset) => {
       let value, wasFraction = false;
       if (wGlyph) { value = parseInt(wInt, 10) + GLYPH_VALUE[wGlyph]; wasFraction = true; }
       else if (fNum) { value = parseInt(fNum, 10) / parseInt(fDen, 10); wasFraction = true; }
@@ -5251,7 +5275,7 @@
       // Après un poids, un volume ou une longueur, on préfère "2,5 g" à "2½ g".
       const metric = /^(?:\s?(?:à|-|–)\s?[\d.,\/½¼¾⅓⅔⅛⅙]+)?\s?(?:kg|g|ml|cl|dl|l|litres?|cm|mm|%|°|min|h)\b/i.test(str.slice(offset + m.length));
       return formatScaled(value * factor, !isDecimal && (wasFraction || !metric));
-    });
+    }));
   }
 
   // Quantités écrites dans le texte (étapes, notes, introductions, sous-titres, titres de section) :
