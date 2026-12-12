@@ -5268,9 +5268,19 @@
     // [[identifiant|texte]] : lien vers une autre recette (cliquable dans la fiche, simple texte ailleurs).
     return nbsp(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, id, label) => interactive
       ? `<button type="button" class="related-link inline-recipe-link" data-goto="${escapeHtml(id.trim())}">${label}</button>`
-      : label).replace(/\{([^{}]+)\}/g, (_, seg) => interactive
-      ? `<span class="qty-inline" data-base-qty="${escapeHtml(seg)}">${seg}</span>`
-      : scaleQtyString(seg, factor));
+      : label).replace(/\{([^{}]+)\}/g, (m, rawSeg, offset, whole) => {
+      let seg = rawSeg;
+      if (VOLUME_RE.test(seg)) {
+        VOLUME_RE.lastIndex = 0;
+        const after = whole.slice(offset + m.length, offset + m.length + 34);
+        const before = whole.slice(Math.max(0, offset - 50), offset);
+        seg = addVolumeWeights(seg, findLiquid(after, "after") || findLiquid(before, "before"), /\([^)]*$/.test(before));
+      }
+      VOLUME_RE.lastIndex = 0;
+      return interactive
+        ? `<span class="qty-inline" data-base-qty="${escapeHtml(seg)}">${seg}</span>`
+        : scaleQtyString(seg, factor);
+    });
   }
   function stripQ(text) {
     return String(text).replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1").replace(/[{}]/g, "");
@@ -5341,7 +5351,7 @@
       .filter(s => s.ingredients && s.ingredients.length)
       .map(s => ({
         heading: s.heading,
-        items: s.ingredients.map(([name, qty, caveat]) => ({ i: idx++, name, qty: scaleQtyString(qty, factor), caveat })),
+        items: s.ingredients.map(([name, qty, caveat]) => ({ i: idx++, name, qty: scaleQtyString(withWeight(name, qty), factor), caveat })),
       }));
     const flatItems = groups.flatMap(g => g.items);
     const overlay = document.createElement("div");
@@ -5646,13 +5656,65 @@
     return { lo, hi, key: "u:" + normalize(label).replace(/s$/, ""), label };
   }
   function menuNumber(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
-  function formatMenuTotal(t) {
+  /* ---------- Liquides : équivalent en poids ---------- */
+  // Les recettes gardent les ml / cl / L ; l'appli ajoute toujours « (≈ X g) » à côté, car c'est plus facile de tout peser.
+  // Masses volumiques approximatives, en g par ml. Pour un nouveau liquide, l'ajouter ici (« creme » = sans accent, minuscules).
+  const LIQUID_DENSITY = [
+    ["lait de coco", 0.97], ["sauce poisson", 1.2], ["sauce soja", 1.15], ["jus de citron", 1.03], ["jus", 1.04],
+    ["lait", 1.03], ["creme", 1.0], ["eau", 1.0], ["vin", 0.99], ["bouillon", 1.0], ["cafe", 1.0],
+    ["cognac", 0.94], ["armagnac", 0.94], ["huile", 0.91], ["vinaigre", 1.01],
+  ];
+  const LIQUID_RES = LIQUID_DENSITY.map(([k, d]) => [k, d, new RegExp(`(^|[^a-z])${k}(?![a-z])`, "g")]);
+  // Cherche un liquide dans un texte : le plus proche du début (« after ») ou de la fin (« before »).
+  function findLiquid(text, where) {
+    const t = normalize(text);
+    let best = null;
+    for (const [k, d, re] of LIQUID_RES) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(t))) {
+        const pos = m.index + m[1].length;
+        const score = where === "after" ? -pos : pos + k.length;
+        if (!best || score > best.score || (score === best.score && k.length > best.k.length)) best = { k, d, score };
+      }
+    }
+    return best ? best.d : 0;
+  }
+  const VOLUME_RE = new RegExp(`(${NUM_TOKEN})(?:\\s*(?:à|-|–)\\s*(${NUM_TOKEN}))?\\s*(ml|cl|dl|litres?|l)(?![\\p{L}'’])`, "giu");
+  const VOLUME_ML = { ml: 1, cl: 10, dl: 100, l: 1000, litre: 1000, litres: 1000 };
+  function formatWeight(grams) {
+    if (grams >= 1000) return `${menuNumber(Math.round(grams / 10) / 100)}${NBSP}kg`;
+    const g = grams < 30 ? Math.round(grams) : Math.round(grams / 5) * 5;
+    return `${g}${NBSP}g`;
+  }
+  // « 250 ml » → « 250 ml (≈ 260 g) » ; « 350 à 400 ml » → « 350 à 400 ml (≈ 350 à 400 g) ».
+  function addVolumeWeights(qty, density, bare = false) {
+    if (!qty || !density || qty.includes("≈")) return qty;
+    return qty.replace(VOLUME_RE, (m, a, b, unit) => {
+      const f = VOLUME_ML[unit.toLowerCase()] * density;
+      const lo = tokenNumber(a) * f, hi = b ? tokenNumber(b) * f : lo;
+      if (isNaN(lo) || isNaN(hi)) return m;
+      const wLo = formatWeight(lo), wHi = formatWeight(hi);
+      const w = wLo === wHi ? wLo : b ? `${wLo.replace(/[\u00A0 ](g|kg)$/, "")} à ${wHi}` : wLo;
+      // Déjà entre parenthèses dans le texte : pas de parenthèses imbriquées.
+      return bare ? `${m} ≈${NBSP}${w}` : `${m} (≈${NBSP}${w})`;
+    });
+  }
+  function withWeight(name, qty) { return addVolumeWeights(qty, findLiquid(String(name), "after")); }
+
+  function formatMenuTotal(t, density = 0) {
     let { lo, hi, label } = t;
+    const grams = t.key === "ml" && density ? [lo * density, hi * density] : null;
     if (t.key === "g") label = hi >= 1000 ? (lo /= 1000, hi /= 1000, "kg") : "g";
     if (t.key === "ml") label = hi >= 1000 ? (lo /= 1000, hi /= 1000, "L") : "ml";
     if (t.key.startsWith("u:") && hi > 1 && label && !/[sx]$/.test(label)) label += "s";
     const n = lo === hi ? menuNumber(lo) : `${menuNumber(lo)} à ${menuNumber(hi)}`;
-    return label ? `${n}${NBSP}${label}` : n;
+    let out = label ? `${n}${NBSP}${label}` : n;
+    if (grams) {
+      const wLo = formatWeight(grams[0]), wHi = formatWeight(grams[1]);
+      out += ` (≈${NBSP}${wLo === wHi ? wLo : `${wLo.replace(/[\u00A0 ](g|kg)$/, "")} à ${wHi}`})`;
+    }
+    return out;
   }
   // Additionne les ingrédients de toutes les recettes du menu (mêmes noms, mêmes unités).
   function mergeMenuIngredients(menu) {
@@ -5673,7 +5735,10 @@
         else entry.totals.set(parsed.key, { lo: parsed.lo * factor, hi: parsed.hi * factor, key: parsed.key, label: parsed.label });
       }));
     }
-    return [...map.values()].map(e => ({ name: e.name, qty: [...[...e.totals.values()].map(formatMenuTotal), ...e.raws].join(" + ") }));
+    return [...map.values()].map(e => {
+      const density = findLiquid(e.name, "after");
+      return { name: e.name, qty: [...[...e.totals.values()].map(t => formatMenuTotal(t, density)), ...e.raws].join(" + ") };
+    });
   }
   function addMenuToShopping() {
     SHOPPING = SHOPPING.filter(i => i.recipeTitle !== MENU_TAG);
@@ -5783,6 +5848,7 @@
   }
 
   function ingredientRow([name, qty, caveat], factor = 1, interactive = false) {
+    qty = withWeight(name, qty);
     const displayQty = interactive ? qty : scaleQtyString(qty, factor);
     const qtyAttrs = interactive ? ` data-base-qty="${escapeHtml(qty)}"` : "";
     return `<li><span>${name}${caveat ? `<span class="caveat">${caveat}</span>` : ""}</span><span class="qty"${qtyAttrs}>${displayQty}</span></li>`;
@@ -5804,7 +5870,7 @@
     if (r.intro) lines.push(qText(r.intro, factor), "");
     for (const s of r.sections) {
       if (s.heading) lines.push(qText(s.heading, factor).toUpperCase());
-      (s.ingredients || []).forEach(([name, qty]) => lines.push(`- ${name} : ${scaleQtyString(qty, factor)}`));
+      (s.ingredients || []).forEach(([name, qty]) => lines.push(`- ${name} : ${scaleQtyString(withWeight(name, qty), factor)}`));
       (s.steps || []).forEach((t, i) => lines.push(`${i + 1}. ${qText(t, factor)}`));
       (s.notes || []).forEach(t => lines.push(`- ${qText(t, factor)}`));
       lines.push("");
@@ -5855,7 +5921,7 @@
   function cookIngRow([name, qty, caveat], factor, checks) {
     const key = normalize(String(name));
     const on = checks.has(key);
-    return `<li class="cook-ing-row${on ? " is-checked" : ""}"><label><input type="checkbox" data-ing="${escapeHtml(key)}"${on ? " checked" : ""}><span class="cook-ing-name">${name}${caveat ? `<span class="caveat">${caveat}</span>` : ""}</span><span class="qty">${scaleQtyString(qty, factor)}</span></label></li>`;
+    return `<li class="cook-ing-row${on ? " is-checked" : ""}"><label><input type="checkbox" data-ing="${escapeHtml(key)}"${on ? " checked" : ""}><span class="cook-ing-name">${name}${caveat ? `<span class="caveat">${caveat}</span>` : ""}</span><span class="qty">${scaleQtyString(withWeight(name, qty), factor)}</span></label></li>`;
   }
   const COOK_FONT_KEY = "marmotton-cook-font";
   function loadCookFont() {
