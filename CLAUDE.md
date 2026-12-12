@@ -15,6 +15,8 @@ App web statique (une page) — carnet de recettes de cuisine personnel, install
 
 Depuis l'appli, en mode édition (voir ci-dessous), ou manuellement en ajoutant une entrée dans le tableau `RECIPES` (index.html) en suivant la forme des entrées existantes.
 
+Règle de présentation : toujours une section « Matériel » (en `notes`, une ligne par élément) **en premier, avant les ingrédients**, quand la recette demande du matériel précis (la carte « Avant de commencer » du mode cuisine la reprend). Puis les ingrédients par blocs (« Ingrédients — … »), les étapes regroupées par phase, et en dernier les notes (option la veille, conservation, points à ne pas rater, conseil). Ordre des clés d'une entrée : voir les recettes existantes (`id`, `title`, `family`, `subtitle`, `time`, `portions`, `related`, `tags`, `intro`, `sections`).
+
 ## Édition en direct (depuis l'appli)
 
 - Un bouton d'engrenage dans l'en-tête ouvre les paramètres d'édition : coller un jeton d'accès personnel GitHub (fine-grained, droits "Contents: Read and write" sur ce seul repo) active le mode édition **sur cet appareil**.
