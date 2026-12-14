@@ -1448,6 +1448,7 @@
   }
   .cook-timer-label { margin: -0.4rem 0 0.9rem; font-size: 0.85rem; color: var(--ink-soft); }
   .cook-timer-widget + .cook-timer-widget { margin-top: 1rem; }
+  .cook-timer-all { display: block; width: 100%; margin: 1rem 0 0.2rem; }
   .cook-timer-widget.running .cook-timer-display { color: var(--accent); }
   .cook-timer-widget.done .cook-timer-display { color: var(--accent); animation: timerPulse 1s ease-in-out infinite; }
   .cook-timer-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
@@ -4232,15 +4233,15 @@
           "heading": "Faire mijoter le porc",
           "steps": [
             "Remettre le porc dans la cocotte, ajouter les {300 ml} de lait de coco restants, les {100 ml} d'eau, le nuoc-mâm et le sucre roux.",
-            "Mélanger, porter doucement à frémissement, couvrir partiellement et laisser mijoter à feu doux pendant 1 h à 1 h 15. La sauce doit frémir doucement, sans bouillir fortement.",
-            "Vérifier la tendreté du porc après une heure. Prolonger la cuisson de 15 à 30 minutes si nécessaire : l'échine doit être bien fondante."
+            "Mélanger, porter doucement à frémissement, couvrir partiellement et laisser mijoter à feu doux. La sauce doit frémir doucement, sans bouillir fortement. Lancer les trois minuteurs ensemble : 1 h pour la viande, 30 min pour les navets, 35 min pour les carottes.",
+            "Quand le minuteur de la viande sonne, vérifier la tendreté du porc. Prolonger la cuisson de 15 à 30 minutes si nécessaire : l'échine doit être bien fondante."
           ]
         },
         {
           "heading": "Ajouter les légumes",
           "steps": [
-            "À 30 minutes de la fin de cuisson, ajouter les navets.",
-            "À 25 minutes de la fin, ajouter les carottes.",
+            "Quand le minuteur des navets sonne (il reste alors 30 minutes de cuisson), ajouter les navets.",
+            "Quand le minuteur des carottes sonne (il reste alors 25 minutes), ajouter les carottes.",
             "Poursuivre la cuisson jusqu'à ce que les légumes soient tendres et le porc fondant."
           ]
         },
@@ -5011,7 +5012,11 @@
         seconds = Math.round(parseFloat(g.pnum.replace(",", ".")) * unitMultiplier(g.punit));
       }
       // Pas de minuteur pour moins de 5 secondes ni pour plus de 6 heures (fermentations, séchages : ça n'a pas de sens).
-      if (seconds && seconds >= 5 && seconds <= 6 * 3600) found.push({ label: match, seconds });
+      // « 30 min pour les navets » : on garde le complément « pour le/la/les/l' … » dans le libellé du minuteur.
+      const offset = rest[rest.length - 3];
+      const base = match.replace(/\s+$/, "");
+      const tail = (/^\s+pour (?:le|la|les|l['’])\s?[^,.;:()]{1,24}/i.exec(text.slice(offset + base.length)) || [""])[0].replace(/\s+$/, "");
+      if (seconds && seconds >= 5 && seconds <= 6 * 3600) found.push({ label: base + tail, seconds });
       return match;
     });
     return found;
@@ -6137,7 +6142,8 @@
       if (item.type === "step") {
         const c = item.c;
         const durations = extractDurations(stripQ(c.text));
-        const widgets = durations.map((d, i) => cookTimerWidgetHTML(r.id, c.sectionIdx, c.stepIdx, d, i)).join("");
+        const widgets = (durations.length > 1 ? `<button type="button" class="cook-timer-btn cook-timer-all" data-timer-action="start-all">Lancer les ${durations.length} minuteurs</button>` : "")
+          + durations.map((d, i) => cookTimerWidgetHTML(r.id, c.sectionIdx, c.stepIdx, d, i)).join("");
         return `
           <div class="cook-card">
             ${c.heading ? `<p class="cook-card-eyebrow">${qText(c.heading, scaleFactor)}</p>` : ""}
@@ -6271,6 +6277,16 @@
       }
       const btn = e.target.closest("[data-timer-action]");
       if (!btn) return;
+      if (btn.dataset.timerAction === "start-all") {
+        // Tous les minuteurs de l'étape partent en même temps (ceux déjà lancés ne sont pas relancés).
+        stageEl.querySelectorAll(".cook-timer-widget").forEach(w => {
+          if (COOK_TIMER_IDS.has(w.dataset.timerKey) && ACTIVE_TIMERS.has(COOK_TIMER_IDS.get(w.dataset.timerKey))) return;
+          const id = startTimer(parseInt(w.dataset.timerSeconds, 10), w.dataset.timerLabel);
+          if (id) COOK_TIMER_IDS.set(w.dataset.timerKey, id);
+        });
+        syncCookTimerWidgets();
+        return;
+      }
       const widget = btn.closest(".cook-timer-widget");
       const key = widget.dataset.timerKey;
       const seconds = parseInt(widget.dataset.timerSeconds, 10);
