@@ -1542,6 +1542,10 @@
   .edit-section-head input { margin-top: 0; }
   .edit-remove-section, .edit-token-clear-x { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink-soft); cursor: pointer; }
   .edit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+  .site-link { margin: 1rem 0 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .site-link-label { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+  .site-link-url { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); user-select: text; -webkit-user-select: text; }
+  .site-link-copy { flex: none; }
   .edit-status { font-size: 0.85rem; color: var(--ink-soft); min-height: 1.2em; }
 
   .picker-hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 1rem; }
@@ -6883,6 +6887,8 @@
   }
 
   function openInstallHelp() {
+    // Adresse du site (sans « index.html » ni paramètre), à copier pour la partager.
+    const siteUrl = location.origin + location.pathname.replace(/index\.html$/, "");
     const overlay = document.createElement("div");
     overlay.className = "cook-overlay";
     overlay.innerHTML = `
@@ -6892,6 +6898,11 @@
       </div>
       <div class="cook-body edit-form">
         <p>Une fois installé, Marmotton s'ouvre en plein écran avec sa propre icône, comme une vraie application, sans rien à télécharger depuis un store.</p>
+        <div class="site-link">
+          <span class="site-link-label">Adresse du site, à partager</span>
+          <input class="site-link-url" type="text" readonly value="${escapeHtml(siteUrl)}" aria-label="Adresse du site" onfocus="this.select()">
+          <button type="button" class="cook-timer-btn site-link-copy">Copier le lien</button>
+        </div>
         <div class="section" style="--famcolor:var(--accent)">
           <h4>iPhone et iPad</h4>
           <ol class="edit-help">
@@ -6917,6 +6928,13 @@
     function onKey(e) { if (e.key === "Escape") close(); }
     document.addEventListener("keydown", onKey);
     overlay.querySelector(".cook-close").addEventListener("click", close);
+    const urlInput = overlay.querySelector(".site-link-url");
+    const copyBtn = overlay.querySelector(".site-link-copy");
+    copyBtn.addEventListener("click", () => {
+      const done = () => { copyBtn.textContent = "Lien copié"; setTimeout(() => { copyBtn.textContent = "Copier le lien"; }, 1600); };
+      const fallback = () => { urlInput.focus(); urlInput.select(); urlInput.setSelectionRange(0, urlInput.value.length); try { if (document.execCommand("copy")) done(); } catch (e) {} };
+      if (navigator.clipboard) navigator.clipboard.writeText(siteUrl).then(done).catch(fallback); else fallback();
+    });
   }
 
   function openEditSettings() {
