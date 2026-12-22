@@ -76,7 +76,7 @@ Règle de précision : dans les étapes comme dans la liste d'ingrédients, touj
 
 ## Mode cuisine (carrousel pas à pas)
 
-- Bouton "Mode cuisine" sur chaque recette (`openCookMode`). Plein écran, fond dégradé miel, une carte à la fois, construite à partir des données existantes de `RECIPES` (rien à migrer). Paquet de cartes : « Avant de commencer » (matériel = notes dont le titre contient matériel/ustensile/équipement, pastille « À prévoir la veille », « Pour N »), les étapes (une carte par `steps`), les autres notes, puis « Bon appétit ! » (favori, « Ajouter une note »).
+- Bouton "Mode cuisine" sur chaque recette (`openCookMode`). Plein écran, fond dégradé miel, une carte à la fois, construite à partir des données existantes de `RECIPES` (rien à migrer). Paquet de cartes : « Avant de commencer » (matériel = notes dont le titre contient matériel/ustensile/équipement ou « conseil essentiel », pastille « À prévoir la veille », « Pour N »), les étapes (une carte par `steps`), les autres notes, puis « Bon appétit ! » (favori, « Ajouter une note »).
 - En-tête : compteur « Étape N sur M » + ✕ (44 px) ; fine barre de progression dessous (plus de points). Barre du bas : ‹ précédent, « Ingrédients », Suivant (Commencer / Terminer). Balayage tactile, flèches du clavier, léger glissement entre les cartes.
 - Texte de l'étape : taille selon la longueur (`data-size` xl/l/m/s) ; quantités, températures, durées et vitesses surlignées (`cookHighlight`, `.cook-key`).
 - « Ingrédients » ouvre une feuille en bas (fermer : fond, ✕, poignée glissée, Échap) : sélecteur de portions (`SCALES`, partagé avec la fiche), « Pour cette étape » (ingrédients retrouvés dans le texte par `ingredientsForStep`, approximatif) puis tous les ingrédients.
